@@ -54,6 +54,7 @@ button.danger{color:var(--danger)}
 button.ic{color:var(--hint);font-size:18px;line-height:1}
 button.sec{background:var(--bg);color:var(--text)}
 button.full{width:100%}
+.training-home .card,.training-focus-card{box-shadow:none;border-width:1px}.training-home h1{font-family:inherit;font-weight:800;text-transform:none;letter-spacing:0}.training-home h1:after{display:none}.training-home .hero{padding:18px}.training-home .hero button{margin-top:10px}.set-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}.set-inputs label{display:block;text-align:center;font-weight:700}.set-inputs input{font-size:32px;font-weight:800;text-align:center;margin:8px 0}.set-controls{display:flex;gap:8px}.set-controls button{flex:1;min-height:48px;font-size:19px}.training-focus-card{padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-top:12px}
 button.quick-fab{position:fixed;right:max(18px,calc(env(safe-area-inset-right) + 14px));bottom:78px;z-index:19;width:54px;height:54px;border-radius:50%;padding:0;font-size:34px;line-height:1;background:var(--raspberry);color:#fff;box-shadow:3px 3px 0 var(--shadow)}
 input,select,textarea{font:inherit;color:var(--text);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--raspberry);box-shadow:0 0 0 2px rgba(208,39,95,.25)}
@@ -799,7 +800,7 @@ function focusEnter(p, preset) {
   if (s.wu) { ui.focus = { step: 'w', ei: p.ei, si: p.si, val: preset && preset.val != null ? preset.val : wKey(String(s.w)), rval: preset && preset.rval != null ? preset.rval : String(s.tr || 5), pr: '' }; return; }
   let w = s.w > 0 ? s.w : (pw && pw.w > 0 ? (s.d ? dropW(pw.w) : pw.w) : sg.w || 0);
   if ((s.sg || !(s.w > 0)) && pw && pw.r > 0) w = s.d ? dropW(pw.w) : Math.max(0, pw.w + rpeDelta(pw, e));
-  ui.focus = { step: 'w', ei: p.ei, si: p.si, val: preset && preset.val != null ? preset.val : wKey(String(w > 0 ? w : '')), rval: preset && preset.rval != null ? preset.rval : '', pr: '' };
+  ui.focus = { step: 'w', ei: p.ei, si: p.si, val: preset && preset.val != null ? preset.val : wKey(String(w > 0 ? w : '')), rval: preset && preset.rval ? preset.rval : String(pw && pw.r > 0 ? pw.r : sg.reps || ''), pr: '' };
 }
 function focusOpen() { refreshSugs(); focusEnter(nextSet(db.active)); renderFocus(); }
 function focusHtml() {
@@ -839,7 +840,10 @@ function focusHtml() {
   }
   const prevCtx = lastExerciseContext(e.name), hint = s.wu ? `Лёгкий вес, чтобы разогреть суставы и вспомнить движение. Цель: ${s.tr || 5} повторений без усилия.` : `${prev ? `Прошлый раз: ${esc(setsText(prev))}` : ''}${prevCtx != null ? `<div style="margin-top:4px">В прошлой записи перед упражнением: ${fmt(prevCtx)} эфф. подх.</div>` : ''}${sg.note ? `<div style="margin-top:4px">💡 ${esc(sg.note)}</div>` : ''}${fatigue ? `<div style="margin-top:4px">🧠 ${esc(fatigue)}</div>` : ''}`;
   const unitW = (getEx(e.name) || {}).e === 'dumbbell' ? [-2, -1, 1, 2] : [-5, -2.5, 2.5, 5];
-  if (f.step === 'w') return top + head + (hint ? `<div class="card hint" style="margin-top:10px">${hint}</div>` : '') +
+  if (f.step === 'w') return top + head + (hint ? `<details class="training-focus-card"><summary>Прошлый результат и подсказки</summary><div class="hint" style="margin-top:8px">${hint}</div></details>` : '') +
+    `<div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="set-inputs"><div><label for="fw">Вес, кг</label><input id="fw" data-f="focusweight" inputmode="decimal" value="${esc(f.val)}" placeholder="0"><div class="set-controls"><button class="sec" data-act="fcombinedadj" data-k="w" data-d="${unitW[1]}">−${wKey(String(Math.abs(unitW[1])))}</button><button class="sec" data-act="fcombinedadj" data-k="w" data-d="${unitW[2]}">+${wKey(String(unitW[2]))}</button></div></div><div><label for="freps">${sg.time ? 'Секунды' : 'Повторы'}</label><input id="freps" data-f="focusreps" inputmode="numeric" value="${esc(f.rval)}" placeholder="0"><div class="set-controls"><button class="sec" data-act="fcombinedadj" data-k="r" data-d="-1">−1</button><button class="sec" data-act="fcombinedadj" data-k="r" data-d="1">+1</button></div></div></div></div><button class="full fgo" data-act="fcombinedrec">Записать подход ✓</button><button class="ghost" data-act="fskip">Пропустить подход</button>`;
+  /* Старый экран повторов оставлен для уже открытой сессии после обновления. */
+  if (false) return top + head +
     `<div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="fk" style="text-align:center;font-size:27px">Вес, кг</div>
       <input class="fnum pop" id="fval" data-f="fval" inputmode="decimal" value="${esc(f.val)}" placeholder="0" aria-label="Вес">
       ${(getEx(e.name) || {}).e === 'barbell' && !/смит/i.test(e.name) ? `<div class="hint" id="plates" style="text-align:center;margin-bottom:6px">${esc(plateText(num(f.val)))}</div>` : ''}
@@ -1272,7 +1276,7 @@ function maybeWizard() {
 }
 
 const ui = { just: false, view: 'today', edit: null, open: {}, pex: '', metric: 'w', ptab: 'strength', pshow: 'my', gf: { by: 'muscle', key: 'all', q: '' }, sheet: null, bf: newBF(), bm: 'weight', gen: { seed: 0, res: null }, ntab: 'diary', nd: '', nq: '', fq: '', rq: '', nf: { meal: 'all', tag: '', mine: true }, nsn: 'all', nerr: '', todayDetails: false };
-const TABS = [['today','🏋️','Сегодня'],['programs','📋','Тренировки'],['lib','📚','Каталог'],['nutr','🥗','Питание'],['history','📓','Дневник'],['progress','📈','Прогресс']];
+const TABS = [['today','🏋️','Сегодня'],['programs','📋','Тренировки'],['history','📓','Дневник'],['progress','📈','Прогресс']];
 const BM = [['weight','Вес','кг'],['chest','Грудь','см'],['waist','Талия','см'],['hips','Бёдра','см'],['shoulders','Плечи','см'],['bicep','Бицепс','см'],['thigh','Бедро','см'],['calf','Икра','см']];
 
 const sortedWorkouts = () => db.workouts.slice().sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
@@ -1312,7 +1316,7 @@ const emptyBox = t => `<div class="empty"><img class="mas" src="${MASCOT}" alt="
 /* ---------- render ---------- */
 const renderBg = () => { const v = { today: viewToday, programs: viewPrograms, lib: viewLib, nutr: viewNutr, history: viewHistory, progress: viewProgress }[ui.view]; $('#app').innerHTML = brandHeader() + v(); if (ui.view === 'progress') drawCharts(); };
 function render() {
-  $('#tabs').innerHTML = TABS.map(([k, ic, t]) => `<button class="${ui.view === k ? 'on' : ''}" data-act="tab" data-v="${k}"><span>${ic}</span>${t}</button>`).join('');
+  $('#tabs').innerHTML = TABS.map(([k, ic, t]) => `<button class="${ui.view === k ? 'on' : ''}" data-act="tab" data-v="${k}"><span>${ic}</span>${t}</button>`).join('') + `<button class="${['lib','nutr'].includes(ui.view) ? 'on' : ''}" data-act="more"><span>⋯</span>Ещё</button>`;
   const v = { today: viewToday, programs: viewPrograms, lib: viewLib, nutr: viewNutr, history: viewHistory, progress: viewProgress }[ui.view];
   $('#app').innerHTML = brandHeader() + v();
   renderSheet();
@@ -1381,16 +1385,9 @@ function todaySummary() {
 function viewToday() {
   const a = db.active;
   if (!a) {
-    const last = sortedWorkouts()[0], doneToday = db.workouts.some(w => w.date === todayStr()), r0 = recToday(), feelDone = !!(r0 && r0.feel > 0);
-    return `<h1>Сегодня</h1>${cabBanner()}${todaySummary()}
-      ${doneToday ? '' : `${planCard()}
-      <div class="card"><h2>Начать тренировку</h2>
-        ${last ? `<div class="hint" style="margin-bottom:8px">Последняя: ${esc(last.name)}, ${fmtDate(last.date)}</div>` : ''}
-        ${db.programs.filter(p => !p.opener).map(p => `<button class="full sec" style="margin-bottom:8px;text-align:left" data-act="start" data-id="${p.id}">${esc(p.grp ? p.grp + ' · ' + p.name : p.name)} <span class="hint">· ${p.exercises.length} упр.</span></button>`).join('')}
-        <button class="full" data-act="start" data-id="">+ Пустая тренировка</button>
-        ${db.programs.some(p => !p.opener) ? '' : '<div class="hint" style="margin-top:8px">Совет: откройте «Тренировки» → «Готовые» и добавьте подходящую программу в один тап.</div>'}
-      </div>`}
-      ${ui.todayDetails ? `${feelDone ? '' : healthCard()}${foodCard()}${waterCard()}${suppsCard()}` : '<div class="hint" style="text-align:center;margin:2px 0 12px">Нажмите «Подробнее», чтобы открыть здоровье, питание, воду и бады.</div>'}<button class="quick-fab" data-act="quick" aria-label="Быстро добавить">+</button>`;
+    const last = sortedWorkouts()[0], doneToday = db.workouts.some(w => w.date === todayStr()), wk = planWeek(), current = wk.find(x => x.date === todayStr()), missed = wk.find(x => x.st === 'missed'), next = wk.find(x => x.st === 'up'), chosen = current && current.st === 'today' ? current : missed;
+    const title = doneToday ? 'Тренировка записана ✓' : chosen ? (chosen === missed ? 'Можно перенести тренировку' : 'Тренировка по плану') : 'Время для тренировки';
+    return `<div class="training-home"><h1>Сегодня</h1>${cabBanner()}<div class="card hero"><div class="hint">${esc(title)}</div><h2 style="font-size:22px;margin:6px 0">${chosen ? esc(progName(chosen.p)) : doneToday ? 'Отличная работа' : 'Ваш следующий шаг'}</h2>${chosen ? `<button class="full" data-act="start" data-id="${esc(chosen.pid)}">Начать тренировку ▶</button>` : `<button class="full" data-act="tab" data-v="programs">Выбрать тренировку</button>`}<button class="ghost" data-act="start" data-id="">+ Пустая тренировка</button>${next ? `<div class="hint">Дальше: ${WDN[next.wd]} · ${esc(progName(next.p))}</div>` : last ? `<div class="hint">Последняя: ${esc(last.name)} · ${fmtDate(last.date)}</div>` : ''}</div>${waterCard()}${suppsCard()}<button class="full sec" data-act="tab" data-v="progress">Посмотреть прогресс →</button><button class="quick-fab" data-act="quick" aria-label="Быстро добавить">+</button></div>`;
   }
   const n = a.entries.length;
   return `<h1>${esc(a.name)}</h1>
@@ -2141,6 +2138,7 @@ function customSheet2() {
 function quickSheet() {
   return ['Быстро добавить', `<div class="grid2"><button class="sec" data-act="qfood">🥗<br>Еду</button><button class="sec" data-act="qweight">⚖️<br>Вес</button><button class="sec" data-act="qwater" data-ml="250">💧<br>Воду +250</button><button class="sec" data-act="qstart">🏋️<br>Тренировку</button></div><div class="hint" style="margin-top:10px">Самые частые действия — без перехода по вкладкам.</div>`];
 }
+function moreSheet() { return ['Ещё', `<button class="full sec" data-act="tab" data-v="lib">📚 Каталог упражнений</button><div class="sp"></div><button class="full sec" data-act="tab" data-v="nutr">🥗 Питание</button><div class="sp"></div><button class="full sec" data-act="settings">⚙ Настройки</button>`]; }
 function quickWeightSheet() {
   const w = curWeight();
   return ['Вес сегодня', `<label class="hint">Вес, кг</label><input data-f="qweight" inputmode="decimal" value="${w ? esc(fmt(w)) : ''}" placeholder="Например: 82,5" autofocus><div class="sp"></div><button class="full" data-act="qweightsave">Сохранить</button>`];
@@ -2165,6 +2163,7 @@ function renderSheet() {
   else if (s.t === 'food') [t, b] = foodSheet(s);
   else if (s.t === 'cf') [t, b] = customSheet2();
   else if (s.t === 'quick') [t, b] = quickSheet();
+  else if (s.t === 'more') [t, b] = moreSheet();
   else if (s.t === 'qweight') [t, b] = quickWeightSheet();
   else if (s.t === 'cab') [t, b] = cabSheet();
   else if (s.t === 'we') [t, b] = weSheet();
@@ -2531,6 +2530,8 @@ const A = {
   adddrop(el) { const e = db.active.entries[+el.dataset.ei], l = e.sets[e.sets.length - 1]; e.sets.push({ w: dropW(l ? l.w : 0), r: 0, d: 1 }); save(); render(); haptic(); },
   blknew() { ensureOpener(true); save(); render(); },
   fopen() { focusOpen(); },
+  fcombinedadj(el) { const f = ui.focus, w = el.dataset.k === 'w', key = w ? 'val' : 'rval', value = Math.max(0, Math.round((num(f[key]) + Number(el.dataset.d)) * 10) / 10); f[key] = w ? wKey(String(value)) : String(Math.round(value)); const input = $(w ? '#fw' : '#freps'); if (input) input.value = f[key]; haptic('light'); },
+  fcombinedrec() { const f = ui.focus, s = db.active.entries[f.ei].sets[f.si]; s.w = Math.max(0, num(f.val)); delete s.sg; A.frec(); },
   fclose() { ui.focus = null; clearInterval(window._fr); render(); },
   fadj(el) {
     const f = ui.focus, isW = f.step === 'w'; let v = num(isW ? f.val : f.rval) + (+el.dataset.d); v = Math.max(0, Math.round(v * 10) / 10); if (!isW) v = Math.round(v);
@@ -2555,7 +2556,7 @@ const A = {
   dloadon() { db.health.deload = { from: todayStr(), until: daysAgo(-6) }; save(); haptic('medium'); render(); },
   dloadoff() { db.health.deload = null; save(); render(); },
   frpe(el) { const f = ui.focus, e = db.active.entries[f.ei], s = e.sets[f.si], v = +el.dataset.v; s.rpe = s.rpe === v ? 0 : v; propagate(e, f.si); save(); haptic(); renderFocus(); },
-  frskip() { clearInterval(window._fr); focusEnter(nextSet(db.active)); renderFocus(); },
+  frskip() { const preset = ui.focus.nx; clearInterval(window._fr); focusEnter(nextSet(db.active), preset); renderFocus(); },
   frest30() { ui.focus.rest += 30000; ui.focus.toneAt = 0; renderFocus(); },
   frsound() { ui.focus.sound = ui.focus.sound === false; renderFocus(); haptic('light'); },
   fradj(el) {
@@ -2717,6 +2718,7 @@ const A = {
   ntab(el) { ui.ntab = el.dataset.v; render(); window.scrollTo(0, 0); },
   nopen() { ui.view = 'nutr'; ui.ntab = 'diary'; ui.sheet = null; render(); window.scrollTo(0, 0); },
   quick() { ui.sheet = { t: 'quick' }; renderSheet(); },
+  more() { ui.sheet = { t: 'more' }; renderSheet(); },
   tdetail() { ui.todayDetails = !ui.todayDetails; render(); },
   qfood() { ui.sheet = { t: 'food', q: '' }; renderSheet(); },
   qwater(el) { db.water.push({ id: 'w_' + uid(), date: todayStr(), ml: +el.dataset.ml, ts: Date.now() }); ui.sheet = null; saveShared(); render(); haptic(); },
@@ -2815,6 +2817,8 @@ document.addEventListener('input', ev => {
   else if (d.f === 'bf') { ui.bf[d.k] = t.value; }
   else if (d.f === 'fval') { if (ui.focus.step === 'w') { ui.focus.val = t.value; const pl = $('#plates'); if (pl) pl.textContent = plateText(num(t.value)); } else ui.focus.rval = t.value; }
   else if (d.f === 'frval') { if (ui.focus && ui.focus.nx) ui.focus.nx[d.k === 'w' ? 'val' : 'rval'] = t.value; }
+  else if (d.f === 'focusweight') { ui.focus.val = t.value; }
+  else if (d.f === 'focusreps') { ui.focus.rval = t.value; }
   else if (d.f === 'qweight') { ui.qweight = t.value; }
   else if (d.f === 'pf') { db.profile[d.k] = t.value; db.profile.ts = Date.now(); save(); refreshProfile(); }
   else if (d.f === 'hr') { const r = recEntry(true); r[d.k] = d.k === 'pulse' ? Math.round(num(t.value)) : num(t.value); if (d.k === 'sleep') r.sleepSrc = 'm'; r.ts = Date.now(); save(); const h = $('#hready'); if (h) h.innerHTML = readyBlock(); }
