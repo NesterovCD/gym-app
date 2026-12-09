@@ -167,6 +167,12 @@ button.ghost,button.danger,button.ic{min-height:40px}
 .brand{min-height:60px;padding:2px 0 16px;gap:8px}.brand .rb,.brand .logo,.brand .wms{display:none}.brand .wm{font:800 22px/1 system-ui,sans-serif;letter-spacing:-.04em}.brand .wm:after{content:'.';color:var(--accent)}
 .brand .tg{background:var(--card);border:0}.card,.stat,.training-focus-card{border:1px solid var(--soft);border-radius:18px}.training-home .hero{background:var(--card);padding:20px}.training-home .hero h2{font-size:25px!important;letter-spacing:-.03em}.training-home .hero button.full,.fgo{font-weight:800}.training-home .hero button.full{border-radius:14px}.tabs{background:var(--bg)}.tabs button.on{color:var(--accent)}.fnum{font-variant-numeric:tabular-nums}.pills button.on{background:var(--on);color:var(--on-text)}
 .ach-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ach-item{padding:14px;border:1px solid var(--soft);border-radius:14px;background:var(--bg)}.ach-item b{display:block;font-size:15px}.ach-item .ach-mark{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-bottom:10px;border-radius:10px;background:var(--soft);color:var(--hint);font-weight:800}.ach-item.earned .ach-mark{background:var(--accent);color:var(--accent-text)}.ach-item .meter{margin:8px 0 4px}
+:root{--f-display:system-ui,-apple-system,"Segoe UI",sans-serif;--f-script:system-ui,-apple-system,"Segoe UI",sans-serif}
+.fk,.stat b,.sechd,.banner b{font-family:var(--f-display);font-weight:700;letter-spacing:0;text-transform:none}
+.brand .tg svg,.ach-mark svg{width:21px;height:21px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ach-item{min-width:0;overflow-wrap:anywhere}.ach-item .ach-mark{width:40px;height:40px;flex-shrink:0}.ach-item .ach-mark svg{width:22px;height:22px}
+.feel-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.feel-scale button{width:100%;min-width:0;min-height:44px;padding:8px 0;font-size:16px}.feel-labels{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
+.grid2,.grid3,.stats,.set-inputs{min-width:0}.grid2>*,.grid3>*,.stats>*,.set-inputs>*{min-width:0}.row>*{min-width:0}.row{flex-wrap:wrap}.week-grid{grid-template-columns:minmax(0,58px) repeat(7,minmax(0,1fr))}.pills button{min-width:0;overflow-wrap:anywhere}.fstep{grid-template-columns:repeat(4,minmax(0,1fr))}
 @keyframes pop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 .pop{animation:pop .3s ease-out}
 </style>
@@ -322,7 +328,7 @@ const RAW = [
 
  ['plank','Планка','core','core','bodyweight','corestab'],
  ['sideplank','Боковая планка','core','core','bodyweight','corestab'],
- ['abwheel','Ролик для пресса','core','core','bodyweight','corestab'],
+ ['abwheel','Ролик для пресса','core','core','bodyweight','abs'],
  ['crunch','Скручивания','core','core','bodyweight','abs'],
  ['cablecrunch','Скручивания на блоке','core','core','cable','abs'],
  ['legraise','Подъём ног в висе','core','core','bodyweight','legraise'],
@@ -986,23 +992,24 @@ function genProgram(o, seed = 0) {
     spec.split(' ').forEach(tok => {
       const slot = tok.slice(0, 2), role = tok[2], x = pick(slot, dayIds); if (!x) return;
       const e = mk(x, role, slot);
-      if (ex.length >= 3 && est + t(e) > avail) return;
+      if (est + t(e) > avail) return;
       ex.push(e); dayIds.add(x.id); used.add(x.id); est += t(e);
     });
     days.push({ name, ex, est, dayIds });
   });
   o.prio.forEach(g => days.forEach(d => {
     const mine = d.ex.filter(e => GM[g] && GM[g].includes(e.g)); if (!mine.length) return;
-    if (mine[0].sets < 5) { mine[0].sets++; d.est += GTIME[mine[0].role]; }
+    if (mine[0].sets < 5 && d.est + GTIME[mine[0].role] <= avail) { mine[0].sets++; d.est += GTIME[mine[0].role]; }
     if (d.extra) return;
-    for (const slot of GPR[g]) { const x = pick(slot, d.dayIds); if (x) { const e = mk(x, 'i', slot); d.ex.push(e); d.dayIds.add(x.id); used.add(x.id); d.est += t(e); d.extra = 1; break; } }
+    for (const slot of GPR[g]) { const x = pick(slot, d.dayIds); if (x) { const e = mk(x, 'i', slot); if (d.est + t(e) > avail) continue; d.ex.push(e); d.dayIds.add(x.id); used.add(x.id); d.est += t(e); d.extra = 1; break; } }
   }));
   const notes = [];
   if (o.limits.includes('knee')) notes.push('Колени: исключены приседания, выпады и разгибание ног. Жим ногами выполняйте в комфортной амплитуде без боли. При боли остановитесь и обратитесь к врачу.');
   if (o.limits.includes('back')) notes.push('Поясница: исключены становые тяги, тяги в наклоне, приседания со штангой и гиперэкстензия. Упор на тренажёры и упоры грудью.');
-  if (o.limits.includes('shoulder')) notes.push('Плечи: исключены жимы над головой, отжимания на брусьях и разведения с глубокой растяжкой. Жимы идут в тренажёрах и на скамье.');
+  if (o.limits.includes('shoulder')) notes.push('Ограничение для плеч исключает часть упражнений; оставшиеся также могут нагружать плечи. При боли остановитесь и обратитесь к специалисту.');
   if (o.equip !== 'full') notes.push('Ограниченный инвентарь: часть упражнений заменена вариантами со штангой, гантелями и собственным весом.');
-  if (o.prio.length) notes.push('Приоритет: в выбранные группы добавлено по подходу и по одному упражнению в день.');
+  if (o.prio.length) notes.push('Приоритетные мышцы получают дополнительные подходы или упражнения, если хватает времени.');
+  if (days.some(d => !d.ex.length)) notes.push('Не удалось подобрать упражнения для одного из дней. Измените инвентарь или ограничения и составьте программу заново.');
   if (days.some(d => d.ex.length < 4)) notes.push('Из-за ограничений в некоторых днях получилось мало упражнений. Добавьте свои из галереи.');
   return { title: 'План на ' + o.days + ' ' + (o.days < 5 ? 'дня' : 'дней'), days: days.map(d => ({ name: d.name, ex: d.ex, min: Math.round(d.est + 8) })), notes, wd: GEN_WD[o.days] || GEN_WD[4] };
 }
@@ -1024,7 +1031,7 @@ function viewGen() {
     ${r.days.map(d => `<div class="card"><div class="row"><h2 class="grow" style="margin:0">${esc(d.name)}</h2><span class="badge">~${d.min} мин</span></div>
       ${d.ex.map(e => `<div class="hint">• ${esc(e.name)}: ${e.sets}×${esc(e.reps)}</div>`).join('')}</div>`).join('')}
     ${r.notes.map(n => `<div class="hint" style="margin:6px 0">${esc(n)}</div>`).join('')}
-    <div class="sp"></div><button class="full" data-act="gadd">Добавить в мои программы</button>
+    <div class="sp"></div><button class="full" data-act="gadd" ${r.days.some(d => !d.ex.length) ? 'disabled' : ''}>Добавить в мои программы</button>
     <div class="row" style="margin-top:8px"><button class="sec grow" data-act="greroll">Другой вариант</button><button class="ghost grow" data-act="gremind">Напоминания по дням</button></div></div>`;
 }
 
@@ -1341,7 +1348,7 @@ function brandHeader() {
   return `<header class="brand"><svg class="rb" viewBox="0 0 118 118" aria-hidden="true">${arcs}</svg>
     <img class="logo" src="${MASCOT}" alt="">
     <div class="wmw"><span class="wm">DIGYM</span><span class="wms">training</span></div>
-    <button class="tg" data-act="settings" aria-label="Настройки"></button><button class="tg" data-act="theme" aria-label="Тема">${theme === 'dark' ? '' : ''}</button></header>`;
+    <button class="tg" data-act="settings" aria-label="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/><circle cx="12" cy="12" r="7"/></svg></button><button class="tg" data-act="theme" aria-label="${theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}">${theme === 'dark' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg>'}</button></header>`;
 }
 const emptyBox = t => `<div class="empty"><img class="mas" src="${MASCOT}" alt="">${t}</div>`;
 
@@ -1653,9 +1660,10 @@ function readyBlock() {
     ${rd.tired ? '<div class="hint" style="margin-top:6px">За неделю накопилась усталость. Разумно запланировать разгрузочную неделю: на треть меньше подходов и вес на 10% ниже. Если состояние не улучшается, покажитесь врачу.</div>' : ''}`;
 }
 const FEEL = ['Очень плохо', 'Плохо', 'Нормально', 'Хорошо', 'Отлично'], SORE = ['Нет', 'Лёгкая', 'Средняя', 'Сильная', 'Очень сильная'];
+function feelScale(value, action) { return `<div class="feel-scale" role="group" aria-label="Самочувствие от 1 до 5">${FEEL.map((label, i) => `<button class="${value === i + 1 ? '' : 'sec'}" data-act="${action}" ${action === 'hset' ? 'data-k="feel"' : ''} data-v="${i + 1}" aria-label="${i + 1}: ${label}" aria-pressed="${value === i + 1}">${i + 1}</button>`).join('')}</div><div class="feel-labels hint"><span>Очень плохо</span><span>Отлично</span></div>`; }
 function healthCard() {
   const r = recToday(), rd = readiness();
-  if (!r || !(r.feel > 0)) return `<div class="card"><h2>Самочувствие сегодня</h2><div class="row" style="flex-wrap:wrap">${FEEL.map((e, i) => `<button class="sec" style="font-size:14px;padding:8px 12px" data-act="hquick" data-v="${i + 1}">${e}</button>`).join('')}</div>${rd ? `<div class="hint" style="margin-top:6px">Последняя оценка: ${rd.sc} из 100</div>` : ''}<button class="ghost" style="margin-top:4px" data-act="hopen">Подробнее</button></div>`;
+  if (!r || !(r.feel > 0)) return `<div class="card"><h2>Самочувствие сегодня</h2>${feelScale(0, 'hquick')}${rd ? `<div class="hint" style="margin-top:6px">Последняя оценка: ${rd.sc} из 100</div>` : ''}<button class="ghost" style="margin-top:4px" data-act="hopen">Подробнее</button></div>`;
   const c = rd ? READY[rd.st] : null;
   return `<div class="card" data-act="hopen" style="cursor:pointer"><div class="row"><h2 class="grow" style="margin:0">Готовность</h2>${rd ? `<span class="badge" style="background:${c[1]};color:${c[2]}">${c[0]}</span>` : ''}</div>${rd ? `<div style="margin-top:6px">${rd.sc} из 100. ${esc(rd.msg)}</div>` : '<div class="hint" style="margin-top:6px">Добавьте сон или пульс для точной оценки.</div>'}</div>`;
 }
@@ -1669,7 +1677,7 @@ function viewHealth() {
   return `<div class="card"><h2>Восстановление</h2>
     <label class="hint">Сон сегодня, часов${r.sleepSrc === 'a' ? ' · из Apple Здоровья' : ''}</label><input inputmode="decimal" data-f="hr" data-k="sleep" value="${r.sleep || ''}" placeholder="7,5">
     ${r.sleepSrc === 'a' ? '' : '<div class="hint" style="margin:-2px 0 8px">Чтобы сон подтягивался из Apple Здоровья сам, отправьте боту /healthkey и следуйте инструкции.</div>'}
-    <label class="hint">Самочувствие</label><div class="row" style="flex-wrap:wrap;margin-bottom:8px">${FEEL.map((e, i) => `<button class="${r.feel === i + 1 ? '' : 'sec'}" style="font-size:14px;padding:8px 12px" data-act="hset" data-k="feel" data-v="${i + 1}">${e}</button>`).join('')}</div>
+    <label class="hint">Самочувствие</label>${feelScale(r.feel, 'hset')}
     <label class="hint">Крепатура мышц</label><div class="chips" style="flex-wrap:wrap;overflow:visible;margin-bottom:6px">${SORE.map((t, i) => `<button class="chip ${r.sore === i + 1 ? 'on' : ''}" data-act="hset" data-k="sore" data-v="${i + 1}">${t}</button>`).join('')}</div>
     <label class="hint">Пульс покоя утром, уд/мин</label><input inputmode="numeric" data-f="hr" data-k="pulse" value="${r.pulse || ''}" placeholder="60">
     <div id="hready" style="margin-top:10px">${readyBlock()}</div>${recChart()}</div>
@@ -2363,8 +2371,16 @@ function achievementsCard() {
     ['4', 'Четыре недели', 'Тренируйтесь 4 недели подряд', s.weeks, 4],
     ['50', 'Полсотни дней', 'Тренируйтесь в 50 разных дней', s.days, 50]
   ];
+  const icons = [
+    '<path d="M5 10v4m3-6v8m0-4h8m0-4v8m3-6v4"/>',
+    '<path d="M4 13h4l2-5 3 9 2-5h5"/>',
+    '<path d="M5 20V10m7 10V4m7 16v-7"/>',
+    '<path d="M5 10v4m3-6v8m0-4h8m0-4v8m3-6v4"/><path d="M12 5v2m0 10v2"/>',
+    '<rect x="4" y="6" width="16" height="14" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-12 4 2 2 4-4"/>',
+    '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>'
+  ];
   const unlocked = items.filter(x => x[3] >= x[4]).length;
-  return `<div class="card"><div class="row" style="margin-bottom:12px"><div class="grow"><h2 style="margin:0">Достижения</h2><div class="hint">За ваши реальные тренировки</div></div><b>${unlocked} / ${items.length}</b></div><div class="ach-grid">${items.map(([mark, name, desc, value, target]) => `<div class="ach-item ${value >= target ? 'earned' : ''}"><span class="ach-mark">${esc(mark)}</span><b>${esc(name)}</b><div class="hint">${esc(desc)}</div><div class="meter"><i style="width:${Math.min(100, Math.round(value / target * 100))}%"></i></div><div class="hint">${Math.min(value, target)} / ${target}${value >= target ? ' · получено' : ''}</div></div>`).join('')}</div><div class="hint" style="margin-top:10px">Достижения рассчитываются по сохранённой истории тренировок.</div></div>`;
+  return `<div class="card"><div class="row" style="margin-bottom:12px"><div class="grow"><h2 style="margin:0">Достижения</h2><div class="hint">За ваши реальные тренировки</div></div><b>${unlocked} / ${items.length}</b></div><div class="ach-grid">${items.map(([mark, name, desc, value, target], i) => `<div class="ach-item ${value >= target ? 'earned' : ''}"><span class="ach-mark"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[i]}</svg></span><b>${esc(name)}</b><div class="hint">${esc(desc)}</div><div class="meter"><i style="width:${Math.min(100, Math.round(value / target * 100))}%"></i></div><div class="hint">${Math.min(value, target)} / ${target}${value >= target ? ' · получено' : ''}</div></div>`).join('')}</div><div class="hint" style="margin-top:10px">Достижения рассчитываются по сохранённой истории тренировок.</div></div>`;
 }
 function viewProgress() {
   const tabs = `<div class="pills"><button class="${ui.ptab === 'strength' ? 'on' : ''}" data-act="ptab" data-v="strength">Силовые</button><button class="${ui.ptab === 'body' ? 'on' : ''}" data-act="ptab" data-v="body">Тело</button><button class="${ui.ptab === 'health' ? 'on' : ''}" data-act="ptab" data-v="health">Здоровье</button></div>`;
@@ -2536,7 +2552,7 @@ const A = {
   ggen() { ui.gen.seed = 0; ui.gen.res = genProgram(db.gen, 0); render(); const r = $('#genres'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' }); haptic(); },
   greroll() { ui.gen.seed++; ui.gen.res = genProgram(db.gen, ui.gen.seed); const y = scrollY; render(); scrollTo(0, y); },
   gadd() {
-    const r = ui.gen.res; if (!r) return; const d = new Date(), grp = r.title + ' · ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
+    const r = ui.gen.res; if (!r || r.days.some(x => !x.ex.length)) return; const d = new Date(), grp = r.title + ' · ' + String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0');
     r.days.forEach(x => db.programs.push({ id: uid(), grp, name: x.name, exercises: x.ex.map(e => ({ name: e.name, sets: e.sets, reps: e.reps })) }));
     ui.pshow = 'my'; save(); render(); window.scrollTo(0, 0); haptic('medium');
   },
