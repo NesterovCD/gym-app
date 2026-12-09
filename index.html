@@ -516,7 +516,7 @@ function cabSheet() {
   const vers = [['Текущая копия', m && m.cur], ['Вчерашняя', m && m.hist && m.hist[0]], ['Позавчерашняя', m && m.hist && m.hist[1]]];
   const srv = canSrv();
   return ['Личный кабинет', `
-    <div class="card"><h2>👤 ${esc(u ? (u.first_name || 'Профиль') : 'Профиль')}</h2>
+    <div class="card"><h2>${esc(u ? (u.first_name || 'Профиль') : 'Профиль')}</h2>
       <div class="hint">${u ? 'Telegram id ' + esc(u.id) + '. ' : ''}Тренировки, питание, вода и бады привязаны к вашему аккаунту Telegram. Другие пользователи бота видят только свои данные.</div>
       <div class="sp"></div>
       <div class="row"><span class="grow">Здесь, на устройстве</span><b>${nW(db)} тренировок, ${db.programs.length} программ</b></div>
@@ -526,8 +526,8 @@ function cabSheet() {
       ${cab.err ? `<div class="hint" style="margin-top:8px;color:var(--raspberry)">${esc(cab.err)}</div>` : ''}
       ${srv ? `<button class="full" style="margin-top:10px" data-act="baknow" ${cab.busy ? 'disabled' : ''}>${cab.busy ? 'Сохраняю…' : 'Сохранить на сервер сейчас'}</button>` : ''}
       <div class="hint" style="margin-top:6px">Копия на сервере обновляется сама: после изменений, не чаще раза в 15 минут. Хранятся текущая версия и две предыдущих, по одной на день.</div></div>
-    ${srv && m ? `<div class="card"><h2>🕘 Версии на сервере</h2>${vers.map(([n, v], i) => v ? `<div class="exrow"><div class="row"><div class="grow"><b>${n}</b><div class="hint">${fmtTs(v.ts)}, ${v.w} тренировок, ${v.p} программ</div></div><button class="sec" data-act="bakget" data-v="${i}">Восстановить</button></div></div>` : '').join('') || '<div class="hint">Версий пока нет.</div>'}</div>` : ''}
-    <div class="card"><h2>📁 Копия файлом</h2>
+    ${srv && m ? `<div class="card"><h2>Версии на сервере</h2>${vers.map(([n, v], i) => v ? `<div class="exrow"><div class="row"><div class="grow"><b>${n}</b><div class="hint">${fmtTs(v.ts)}, ${v.w} тренировок, ${v.p} программ</div></div><button class="sec" data-act="bakget" data-v="${i}">Восстановить</button></div></div>` : '').join('') || '<div class="hint">Версий пока нет.</div>'}</div>` : ''}
+    <div class="card"><h2>Копия файлом</h2>
       <div class="hint">Файл содержит все данные этого устройства, включая здоровье и анализы. Храните его у себя.</div>
       <div style="display:grid;gap:8px;margin-top:8px">${srv ? '<button class="sec" data-act="baksend">Прислать в Telegram</button>' : ''}<button class="sec" data-act="bakcopy">Скопировать текстом</button><button class="sec" data-act="bakdl">Скачать файл</button></div>
       <div class="sp"></div>
@@ -535,19 +535,19 @@ function cabSheet() {
       <div class="sp"></div>
       <label class="hint">Или вставьте текст копии</label><textarea data-f="bakpaste" rows="3" placeholder="{&quot;digym&quot;:1,…}">${esc(ui.bakText || '')}</textarea>
       <button class="ghost" data-act="bakpaste">Восстановить из текста</button></div>
-    <div class="card"><h2>🍽 Питание и недельный итог</h2>
+    <div class="card"><h2>Питание и недельный итог</h2>
       <div class="hint">По воскресеньям в 19:00 бот присылает итог недели: тренировки, вода, бады, вес. Команда /food показывает съеденное за день.</div>
       <label class="row" style="margin-top:8px"><input type="checkbox" data-f="foodsync" ${db.cab && db.cab.foodSync ? 'checked' : ''}><span>Передавать боту дневник питания и норму калорий</span></label>
       <div class="hint">Тогда в итоге недели появится строка про калории и белок. Без галочки бот питание не видит.</div></div>
-    <div class="card"><h2>🔒 Приватность</h2>
+    <div class="card"><h2>Приватность</h2>
       <label class="row"><input type="checkbox" data-f="bakhealth" ${db.cab && db.cab.health ? 'checked' : ''}><span>Включать самочувствие и анализы в серверную копию</span></label>
       <div class="hint">По умолчанию эти данные остаются только на вашем устройстве. Остальное хранится на вашем сервере в Cloudflare, доступ имеет только владелец аккаунта. Удалить всё с сервера: команда /forget в чате с ботом.</div></div>
-    <div class="card"><h2>👥 Пригласить близких</h2>
+    <div class="card"><h2>Пригласить близких</h2>
       <div class="hint">Владелец бота отправляет ему команду /invite и пересылает ссылку. По ней человек получает свой отдельный кабинет. Список участников: /members.</div></div>`];
 }
 function cabBanner() {
-  if (shrunk) return `<div class="card" style="border-color:var(--raspberry)"><h2>⚠️ Данных стало меньше</h2><div class="hint">Тренировок здесь ${nW(db)}, раньше было больше. Автосохранение на сервер приостановлено, чтобы не затереть копию. Откройте кабинет и восстановите данные, если это сбой.</div><div class="row" style="margin-top:8px"><button class="grow" data-act="cab">Открыть кабинет</button><button class="sec" data-act="shrinkok">Всё верно</button></div></div>`;
-  if (cab.offer) return `<div class="card" style="border-color:var(--green)"><h2>☁️ Есть копия на сервере</h2><div class="hint">На сервере ${cab.offer.w} тренировок (${fmtTs(cab.offer.ts)}), здесь ${nW(db)}. Можно восстановить.</div><button class="full" style="margin-top:8px" data-act="cab">Открыть кабинет</button></div>`;
+  if (shrunk) return `<div class="card" style="border-color:var(--raspberry)"><h2>Данных стало меньше</h2><div class="hint">Тренировок здесь ${nW(db)}, раньше было больше. Автосохранение на сервер приостановлено, чтобы не затереть копию. Откройте кабинет и восстановите данные, если это сбой.</div><div class="row" style="margin-top:8px"><button class="grow" data-act="cab">Открыть кабинет</button><button class="sec" data-act="shrinkok">Всё верно</button></div></div>`;
+  if (cab.offer) return `<div class="card" style="border-color:var(--green)"><h2>Есть копия на сервере</h2><div class="hint">На сервере ${cab.offer.w} тренировок (${fmtTs(cab.offer.ts)}), здесь ${nW(db)}. Можно восстановить.</div><button class="full" style="margin-top:8px" data-act="cab">Открыть кабинет</button></div>`;
   return '';
 }
 async function startServerCheck() {
@@ -751,7 +751,7 @@ const coolMin = ids => Math.max(1, Math.round(ids.reduce((s, id) => s + STRID[id
 const GENERAL_GROUPS = ['chest', 'back', 'shoulders', 'triceps', 'hams', 'calves', 'core'];
 const activeGroups = () => [...new Set(db.active.entries.map(e => { const x = getEx(e.name); return x ? x.g : null; }).filter(Boolean))];
 function coolCard(ids, act, sub) {
-  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">🧘 Заминка и растяжка</h2><span class="badge">~${coolMin(ids)} мин</span></div>
+  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">Заминка и растяжка</h2><span class="badge">~${coolMin(ids)} мин</span></div>
     <div class="hint" style="margin:4px 0 8px">${esc(sub)}</div>
     <div class="row" style="gap:6px;margin-bottom:8px">${ids.slice(0, 4).map(id => `<div class="thumb">${svgFig(id)}</div>`).join('')}</div>
     <button class="full sec" data-act="coolopen" data-ctx="${act}">Открыть заминку</button></div>`;
@@ -759,14 +759,14 @@ function coolCard(ids, act, sub) {
 function coolSheet() {
   const c = ui.cool, done = Object.keys(c.done).length;
   return ['Заминка и растяжка', `<div class="hint" style="margin-bottom:8px">Около ${coolMin(c.ids)} мин. Выполнено ${done} из ${c.ids.length}. Нажмите на упражнение, чтобы увидеть рисунок и таймер.</div>
-    ${c.ids.map((id, i) => { const s = STRID[id]; return `<div class="exrow" data-act="stopen" data-i="${i}"><div class="thumb" style="width:84px">${svgFig(id)}</div><div class="grow"><b>${esc(s.name)}</b><div class="hint">${s.hold} сек${s.sides ? ' на каждую сторону' : ''}</div></div><span style="font-size:22px">${c.done[id] ? '✅' : '⬜'}</span></div>`; }).join('')}`];
+    ${c.ids.map((id, i) => { const s = STRID[id]; return `<div class="exrow" data-act="stopen" data-i="${i}"><div class="thumb" style="width:84px">${svgFig(id)}</div><div class="grow"><b>${esc(s.name)}</b><div class="hint">${s.hold} сек${s.sides ? ' на каждую сторону' : ''}</div></div><span style="font-size:22px">${c.done[id] ? '' : ''}</span></div>`; }).join('')}`];
 }
 function stretchSheet(s) {
   const c = ui.cool, id = c.ids[s.i], x = STRID[id];
   return [x.name, `<div class="card" style="padding:6px">${svgFig(id)}</div>
     <div class="hint" style="margin:6px 0">${x.hold} сек${x.sides ? ' на каждую сторону' : ''}${c.ids.length > 1 ? ` · упражнение ${s.i + 1} из ${c.ids.length}` : ''}</div>
     <ol style="padding-left:20px;margin:6px 0">${x.steps.map(t => `<li style="margin-bottom:6px">${esc(t)}</li>`).join('')}</ol>
-    <div class="hint" style="margin-bottom:10px">💡 ${esc(x.tip)}</div>
+    <div class="hint" style="margin-bottom:10px">${esc(x.tip)}</div>
     <div class="card" style="text-align:center"><div id="tmr" class="fk" style="font-size:58px">${x.hold}</div><div class="hint" id="tmrl">${x.sides ? 'Сторона 1' : 'Таймер'}</div>
       <button class="full" style="margin-top:8px" data-act="sttimer">Старт таймера</button></div>
     <div class="row"><button class="sec grow" data-act="stprev" ${s.i === 0 ? 'disabled style="opacity:.3"' : ''}>←</button><button class="full" style="flex:3" data-act="stdone">${c.done[id] ? 'Отмечено ✓' : 'Готово ✓'}</button><button class="sec grow" data-act="stnext" ${s.i >= c.ids.length - 1 ? 'disabled style="opacity:.3"' : ''}>→</button></div>`];
@@ -840,10 +840,10 @@ function focusHtml() {
   const top = `<div class="row" style="margin-bottom:10px"><button class="ic" data-act="fclose" aria-label="Закрыть">✕</button><div class="grow"><div class="fbar"><i style="width:${pct}%"></i></div></div><span class="hint" style="min-width:48px;text-align:right">${pg.done}/${pg.total}</span></div>`;
   if (f.step === 'end') {
     const sets = a.entries.reduce((n, e) => n + e.sets.filter(s => s.r > 0 && !s.wu).length, 0), ton = a.entries.reduce((n, e) => n + e.sets.reduce((q, s) => q + (s.r > 0 && !s.wu ? s.w * s.r : 0), 0), 0), prs = a.entries.filter(e => e.pr).length, mins = Math.max(1, Math.round((Date.now() - a.start) / 60000));
-    return top + `<div style="text-align:center;margin:18px 0"><div style="font-size:64px" class="pop">🎉</div><div class="fk" style="font-size:38px">Тренировка пройдена</div></div>
+    return top + `<div style="text-align:center;margin:18px 0"><div class="fk" style="font-size:38px">Тренировка пройдена</div></div>
       <div class="card"><div class="grid2"><div class="hint">Подходов<br><b style="font-size:22px;color:var(--text)">${sets}</b></div><div class="hint">Тоннаж<br><b style="font-size:22px;color:var(--text)">${fmtMl(ton)} кг</b></div></div>
       <div class="grid2" style="margin-top:8px"><div class="hint">Время<br><b style="font-size:22px;color:var(--text)">${mins} мин</b></div><div class="hint">Рекорды<br><b style="font-size:22px;color:var(--text)">${prs}</b></div></div></div>
-      ${db.blocks.cool.on ? `<button class="full sec" style="margin-bottom:10px" data-act="fcool">🧘 Заминка и растяжка</button>` : ''}
+      ${db.blocks.cool.on ? `<button class="full sec" style="margin-bottom:10px" data-act="fcool">Заминка и растяжка</button>` : ''}
       <button class="full fgo" data-act="ffinish">Сохранить тренировку ✓</button>
       <button class="ghost" style="margin-top:8px" data-act="fclose">Вернуться к списку</button>`;
   }
@@ -859,17 +859,17 @@ function focusHtml() {
     const savedPlan = f.nx && nx && f.nx.ei === nx.ei && f.nx.si === nx.si ? f.nx : null;
     const plan = nx ? Object.assign({ ei: nx.ei, si: nx.si, val: wKey(String(ns.w > 0 ? ns.w : (nsg.w || ''))), rval: ntime ? '' : String(nsg.reps || '') }, savedPlan || {}) : null;
     if (plan && (!f.nx || f.nx !== plan)) f.nx = plan;
-    return top + `${f.pr ? `<div class="card pop" style="background:var(--raspberry);color:var(--accent-text);text-align:center;font-weight:800">🏆 ${esc(f.pr)}</div>` : ''}
+    return top + `${f.pr ? `<div class="card pop" style="background:var(--raspberry);color:var(--accent-text);text-align:center;font-weight:800">${esc(f.pr)}</div>` : ''}
       <div style="text-align:center;margin:12px 0"><div class="hint" style="font-size:16px;font-weight:700">ОТДЫХ</div><div id="fr" class="fnum" aria-label="Время отдыха">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</div></div>
       ${ne ? `<div class="training-focus-card"><div class="hint">Следующий подход</div><b style="font-size:20px">${esc(ne.name)}</b><div class="hint">${ns.d ? 'Дропсет' : ns.wu ? 'Разминка' : 'Подход ' + ne.sets.slice(0, nx.si + 1).filter(x => !x.wu && !x.d).length}</div>
         <div class="grid2" style="margin-top:10px"><div><label class="hint">Вес, кг</label><input data-f="frval" data-k="w" inputmode="decimal" value="${esc(plan.val)}" aria-label="Вес следующего подхода"></div><div><label class="hint">${ntime ? 'Секунды' : 'Повторы'}</label><input data-f="frval" data-k="r" inputmode="numeric" value="${esc(plan.rval)}" aria-label="Повторы следующего подхода"></div></div>
         <div class="set-controls" style="margin-top:8px">${[nunit[1], nunit[2]].map(d => `<button class="sec" data-act="fradj" data-k="w" data-d="${d}">${d > 0 ? '+' : '−'}${wKey(String(Math.abs(d)))}</button>`).join('')}</div>
         ${ntime ? '' : `<div class="chips" style="justify-content:center;flex-wrap:wrap;overflow:visible;margin-top:8px">${Array.from({length: Math.min(8, Math.max(1, nsg.hi - nsg.lo + 1))}, (_, i) => nsg.lo + i).map(r => `<button class="chip ${String(r) === String(plan.rval) ? 'on' : ''}" data-act="frset" data-v="${r}">${r}</button>`).join('')}</div>`}
-        ${nsg.note ? `<div class="hint" style="margin-top:8px">💡 ${esc(nsg.note)}</div>` : ''}</div>` : ''}
+        ${nsg.note ? `<div class="hint" style="margin-top:8px">${esc(nsg.note)}</div>` : ''}</div>` : ''}
       ${!s.wu && !s.d && !pos && s.w > 0 ? `<div class="card"><div class="hint">Как зашёл подход?</div><div class="row" style="margin-top:6px">${[[1, 'Легко'], [2, 'Нормально'], [3, 'Тяжело']].map(([v, t]) => `<button class="${s.rpe === v ? '' : 'sec'} grow" style="padding:12px 2px;font-size:15px" data-act="frpe" data-v="${v}">${t}</button>`).join('')}</div>${s.rpe && e.sets.some((x, j) => j > f.si && !x.r && !x.d && !x.wu) ? `<div class="hint" style="margin-top:6px">Следующий подход: <b>${fmt(Math.max(0, s.w + rpeDelta(s, e)))} кг</b></div>` : ''}</div>` : ''}
-      <div class="row" style="margin-top:12px;align-items:stretch"><button class="sec grow" style="min-width:0;min-height:52px;font:700 16px/1.2 system-ui,sans-serif" data-act="frest30">+30 сек</button><button class="grow" style="min-width:0;min-height:52px;font:700 16px/1.2 system-ui,sans-serif" data-act="frskip">Начать раньше →</button></div><div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" data-act="frsound">${f.sound === false ? '🔕 Без звука' : '🔔 Звук'}</button><button class="ghost" data-act="faddset">+ подход</button></div>`;
+      <div class="row" style="margin-top:12px;align-items:stretch"><button class="sec grow" style="min-width:0;min-height:52px;font:700 16px/1.2 system-ui,sans-serif" data-act="frest30">+30 сек</button><button class="grow" style="min-width:0;min-height:52px;font:700 16px/1.2 system-ui,sans-serif" data-act="frskip">Начать раньше →</button></div><div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" data-act="frsound">${f.sound === false ? 'Без звука' : 'Звук'}</button><button class="ghost" data-act="faddset">+ подход</button></div>`;
   }
-  const prevCtx = lastExerciseContext(e.name), hint = s.wu ? `Лёгкий вес, чтобы разогреть суставы и вспомнить движение. Цель: ${s.tr || 5} повторений без усилия.` : `${prev ? `Прошлый раз: ${esc(setsText(prev))}` : ''}${prevCtx != null ? `<div style="margin-top:4px">В прошлой записи перед упражнением: ${fmt(prevCtx)} эфф. подх.</div>` : ''}${sg.note ? `<div style="margin-top:4px">💡 ${esc(sg.note)}</div>` : ''}${fatigue ? `<div style="margin-top:4px">🧠 ${esc(fatigue)}</div>` : ''}`;
+  const prevCtx = lastExerciseContext(e.name), hint = s.wu ? `Лёгкий вес, чтобы разогреть суставы и вспомнить движение. Цель: ${s.tr || 5} повторений без усилия.` : `${prev ? `Прошлый раз: ${esc(setsText(prev))}` : ''}${prevCtx != null ? `<div style="margin-top:4px">В прошлой записи перед упражнением: ${fmt(prevCtx)} эфф. подх.</div>` : ''}${sg.note ? `<div style="margin-top:4px">${esc(sg.note)}</div>` : ''}${fatigue ? `<div style="margin-top:4px">${esc(fatigue)}</div>` : ''}`;
   const unitW = (getEx(e.name) || {}).e === 'dumbbell' ? [-2, -1, 1, 2] : [-5, -2.5, 2.5, 5];
   if (f.step === 'w') return top + head + (hint ? `<details class="training-focus-card"><summary>Прошлый результат и подсказки</summary><div class="hint" style="margin-top:8px">${hint}</div></details>` : '') +
     `<div style="flex:1;display:flex;flex-direction:column;justify-content:center"><div class="set-inputs"><div><label for="fw">Вес, кг</label><input id="fw" data-f="focusweight" inputmode="decimal" value="${esc(f.val)}" placeholder="0"><div class="set-controls"><button class="sec" data-act="fcombinedadj" data-k="w" data-d="${unitW[1]}">−${wKey(String(Math.abs(unitW[1])))}</button><button class="sec" data-act="fcombinedadj" data-k="w" data-d="${unitW[2]}">+${wKey(String(unitW[2]))}</button></div></div><div><label for="freps">${sg.time ? 'Секунды' : 'Повторы'}</label><input id="freps" data-f="focusreps" inputmode="numeric" value="${esc(f.rval)}" placeholder="0"><div class="set-controls"><button class="sec" data-act="fcombinedadj" data-k="r" data-d="-1">−1</button><button class="sec" data-act="fcombinedadj" data-k="r" data-d="1">+1</button></div></div></div></div><button class="full fgo" data-act="fcombinedrec">Записать подход ✓</button><button class="ghost" data-act="fskip">Пропустить подход</button>`;
@@ -1063,9 +1063,9 @@ function calcAdvice() {
 const sgn = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d).replace('.', ',');
 function normCard() {
   const n = calcNorm();
-  if (!n) return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">🔥 Норма калорий</h2><button class="ghost" data-act="profile">Настроить</button></div><div class="hint" style="margin-top:4px">Рост, возраст, вес и цель дают дневную норму калорий и БЖУ.</div></div>`;
+  if (!n) return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">Норма калорий</h2><button class="ghost" data-act="profile">Настроить</button></div><div class="hint" style="margin-top:4px">Рост, возраст, вес и цель дают дневную норму калорий и БЖУ.</div></div>`;
   const ad = calcAdvice(), flag = ad && !ad.wait && !ad.ok ? ' <span class="pr">есть корректировка</span>' : '';
-  return `<div class="card" data-act="profile" style="cursor:pointer"><div class="row"><h2 class="grow" style="margin:0">🔥 Норма калорий</h2><span class="hint">${esc(n.g[0])}</span></div>
+  return `<div class="card" data-act="profile" style="cursor:pointer"><div class="row"><h2 class="grow" style="margin:0">Норма калорий</h2><span class="hint">${esc(n.g[0])}</span></div>
     <div style="font-size:28px;font-weight:800;margin:6px 0">${fmtMl(n.kcal)} <span class="hint">ккал в день</span></div>
     <div class="hint">Белки <b>${n.prot}</b> г · Жиры <b>${n.fat}</b> г · Углеводы <b>${n.carb}</b> г${flag}</div></div>`;
 }
@@ -1075,13 +1075,13 @@ function profileResult() {
   const ad = calcAdvice(); let adv = '';
   if (ad && ad.wait) adv = `<div class="hint" style="margin-top:8px">Корректировка применена недавно. Следующая оценка через 14 дней после неё.</div>`;
   else if (ad) {
-    adv = `<div class="card" style="margin:10px 0 0"><h2>📈 Недельная коррекция</h2>
+    adv = `<div class="card" style="margin:10px 0 0"><h2>Недельная коррекция</h2>
       <div class="hint">За ${ad.tr.span} дн. вес меняется на <b>${sgn(ad.tr.rate, 2)} кг в неделю</b>, цель ${sgn(ad.target, 2)} кг.</div>
       ${ad.ok ? '<div style="margin-top:6px">Темп соответствует цели, калораж остаётся прежним.</div>'
         : `<div style="margin-top:6px">Предлагаю <b>${sgn(ad.step, 0)} ккал в день</b>${ad.total ? ` (суммарная поправка ${sgn(ad.total, 0)})` : ''}.</div><button class="full" style="margin-top:8px" data-act="padj" data-v="${ad.total}">Применить</button>`}</div>`;
   } else adv = `<div class="hint" style="margin-top:8px">Для недельной коррекции нужны минимум 3 записи веса за последние 4 недели с разрывом от 10 дней.</div>`;
   const wt = trendOf('waist'), wl = wt ? `<div class="hint" style="margin-top:6px">Талия: ${sgn(wt.rate, 1)} см в неделю.</div>` : '';
-  return `<div class="card" style="margin:10px 0 0"><h2>🔥 Ваша норма</h2>
+  return `<div class="card" style="margin:10px 0 0"><h2>Ваша норма</h2>
     <div style="font-size:30px;font-weight:800">${fmtMl(n.kcal)} <span class="hint">ккал в день</span></div>
     <div class="grid2" style="margin-top:8px"><div class="hint">Белки<br><b style="font-size:18px;color:var(--ink)">${n.prot} г</b></div><div class="hint">Жиры<br><b style="font-size:18px;color:var(--ink)">${n.fat} г</b></div></div>
     <div class="hint" style="margin-top:6px">Углеводы <b>${n.carb} г</b></div>
@@ -1125,12 +1125,12 @@ function waterCard() {
   const d = todayStr(), tot = dayWater(d), goal = Math.max(500, db.settings.waterGoal || 2500), pct = Math.min(100, Math.round(tot / goal * 100));
   return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">Вода</h2><span class="hint"><b>${fmtMl(tot)}</b> из ${fmtMl(goal)} мл</span></div>
     <div class="meter"><i style="width:${pct}%"></i></div>
-    <div class="row"><button class="sec grow" data-act="wadd" data-ml="150">+150</button><button class="sec grow" data-act="wadd" data-ml="250">+250</button><button class="sec grow" data-act="wadd" data-ml="500">+500</button><button class="ic" data-act="wundo" aria-label="Отменить последнюю">↩</button></div></div>`;
+    <div class="row"><button class="sec grow" data-act="wadd" data-ml="150">+150</button><button class="sec grow" data-act="wadd" data-ml="250">+250</button><button class="sec grow" data-act="wadd" data-ml="500">+500</button><button class="ic" data-act="wundo" aria-label="Отменить последнюю"></button></div></div>`;
 }
 function suppsCard() {
   const d = todayStr(), all = db.settings.supps.filter(s => s.on && s.name.trim()), list = all.filter(s => suppDue(s, d));
   if (!all.length) return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">Бады</h2><button class="ghost" data-act="settings">Добавить</button></div><div class="hint" style="margin-top:4px">Добавьте бады и время приёма в настройках, бот напомнит вовремя.</div></div>`;
-  return `<div class="card"><h2>Бады</h2>${list.map(s => `<div class="exrow" data-act="suptoggle" data-id="${esc(s.id)}"><span style="font-size:20px" aria-label="${suppTaken(d, s.id) ? 'Принято' : 'Не отмечено'}">${suppTaken(d, s.id) ? '☑' : '☐'}</span><div class="grow"><b>${esc(s.name)}</b>${s.rep !== 'd' ? `<div class="hint">${esc(repLabel(s))}</div>` : ''}</div><span class="hint">${esc(s.time)}</span></div>`).join('')}${list.length ? '' : '<div class="hint">Сегодня приёмов по расписанию нет.</div>'}${all.length > list.length ? `<div class="hint" style="margin-top:4px">Остальное на другие дни: ${all.filter(s => !suppDue(s, d)).map(s => esc(s.name)).join(', ')}</div>` : ''}</div>`;
+  return `<div class="card"><h2>Бады</h2>${list.map(s => `<div class="exrow" data-act="suptoggle" data-id="${esc(s.id)}"><span style="font-size:20px" aria-label="${suppTaken(d, s.id) ? 'Принято' : 'Не отмечено'}">${suppTaken(d, s.id) ? '' : ''}</span><div class="grow"><b>${esc(s.name)}</b>${s.rep !== 'd' ? `<div class="hint">${esc(repLabel(s))}</div>` : ''}</div><span class="hint">${esc(s.time)}</span></div>`).join('')}${list.length ? '' : '<div class="hint">Сегодня приёмов по расписанию нет.</div>'}${all.length > list.length ? `<div class="hint" style="margin-top:4px">Остальное на другие дни: ${all.filter(s => !suppDue(s, d)).map(s => esc(s.name)).join(', ')}</div>` : ''}</div>`;
 }
 const setPath = (o, path, v) => { const k = path.split('.'); const last = k.pop(); const t = k.reduce((x, p) => x[p], o); t[last] = v; };
 const touchSettings = () => { db.settings.ts = Date.now(); saveShared(); };
@@ -1138,19 +1138,19 @@ function settingsSheet() {
   const s = db.settings, tz = tzNow(), tzs = 'UTC' + (tz >= 0 ? '+' : '−') + Math.floor(Math.abs(tz) / 60) + (Math.abs(tz) % 60 ? ':' + String(Math.abs(tz) % 60).padStart(2, '0') : '');
   const names = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
   return ['Настройки', `
-    <div class="card"><button class="full" data-act="cab">👤 Личный кабинет и резервная копия</button></div>
+    <div class="card"><button class="full" data-act="cab">Личный кабинет и резервная копия</button></div>
     ${API_BASE ? '' : '<div class="card"><div class="hint">Связь с ботом пока не подключена: напоминания и команды бота работают только после указания адреса сервера в коде приложения.</div></div>'}
-    <div class="card"><h2>💧 Вода</h2>
+    <div class="card"><h2>Вода</h2>
       <label class="hint">Норма в день, мл</label><input inputmode="numeric" data-f="st" data-k="waterGoal" value="${s.waterGoal}">
       <label class="row"><input type="checkbox" data-f="stc" data-k="water.on" ${s.water.on ? 'checked' : ''}><span>Напоминать о воде</span></label>
       <div class="grid2"><div><label>С</label><input type="time" data-f="st" data-k="water.from" value="${esc(s.water.from)}"></div><div><label>До</label><input type="time" data-f="st" data-k="water.to" value="${esc(s.water.to)}"></div></div>
       <div class="sp"></div><label class="hint">Как часто, раз в N часов</label>
       <select data-f="st" data-k="water.every">${[1, 2, 3, 4, 6].map(n => `<option ${n === s.water.every ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-    <div class="card"><h2>🏋️ Тренировка</h2>
+    <div class="card"><h2>Тренировка</h2>
       <label class="row"><input type="checkbox" data-f="stc" data-k="workout.on" ${s.workout.on ? 'checked' : ''}><span>Напоминать о тренировке</span></label>
       <div class="chips wrap" style="margin-bottom:0">${names.map((n, i) => `<button class="chip ${s.workout.days.includes(i + 1) ? 'on' : ''}" data-act="stday" data-d="${i + 1}">${n}</button>`).join('')}</div>
       <label class="hint">Время</label><input type="time" data-f="st" data-k="workout.time" value="${esc(s.workout.time)}"></div>
-    <div class="card"><h2>💊 Бады</h2>
+    <div class="card"><h2>Бады</h2>
       ${s.supps.map((p, i) => `<div class="supp">
         <div class="row"><input class="grow" data-f="sp" data-i="${i}" data-k="name" value="${esc(p.name)}" placeholder="Название"><button class="danger" data-act="spdel" data-i="${i}" aria-label="Удалить">✕</button></div>
         <div class="row" style="margin-top:6px"><div class="grow"><label class="hint">Время приёма</label><input type="time" data-f="sp" data-i="${i}" data-k="time" value="${esc(p.time)}"></div><label class="row" style="margin:18px 0 0;gap:6px"><input type="checkbox" data-f="spc" data-i="${i}" ${p.on ? 'checked' : ''}><span class="hint">Вкл.</span></label></div>
@@ -1285,15 +1285,15 @@ function wizSheet() {
     <label class="hint">Вес, кг</label><input inputmode="decimal" data-f="pw" value="${w ? esc(fmt(w)) : ''}" placeholder="кг">
     <label class="hint">Цель</label><div class="chips wrap">${Object.entries(GOALS).map(([k, g]) => `<button class="chip ${p.goal === k ? 'on' : ''}" data-act="pset" data-k="goal" data-v="${k}">${esc(g[0])}</button>`).join('')}</div>`;
   else if (st === 1) body = `<h2>Выберите программу</h2><div class="hint" style="margin-bottom:8px">Выбранная схема добавится в «Тренировки» и сама расставится по дням недели.</div>
-    ${TPL.map(t => `<div class="exrow" data-act="wizprog" data-id="${t.id}"><div class="grow"><b>${esc(t.name)}</b><div class="hint">${esc(t.badge)}</div></div><span>${z.prog === t.id ? '✅' : '＋'}</span></div>`).join('')}
+    ${TPL.map(t => `<div class="exrow" data-act="wizprog" data-id="${t.id}"><div class="grow"><b>${esc(t.name)}</b><div class="hint">${esc(t.badge)}</div></div><span>${z.prog === t.id ? '' : '＋'}</span></div>`).join('')}
     <div class="hint" style="margin-top:6px">Свою программу можно составить позже во вкладке «Тренировки».</div>`;
-  else if (st === 2) body = `<h2>Напоминания</h2><div class="hint" style="margin-bottom:8px">Бот пришлёт сообщение в Telegram. Время и дни меняются в настройках ⚙.</div>
+  else if (st === 2) body = `<h2>Напоминания</h2><div class="hint" style="margin-bottom:8px">Бот пришлёт сообщение в Telegram. Время и дни меняются в настройках .</div>
     <label class="row"><input type="checkbox" data-f="wizw" data-k="workout" ${db.settings.workout.on ? 'checked' : ''}><span>О тренировках в дни по плану, в ${esc(db.settings.workout.time)}</span></label>
     <label class="row"><input type="checkbox" data-f="wizw" data-k="water" ${db.settings.water.on ? 'checked' : ''}><span>О воде, каждые ${db.settings.water.every} ч с ${esc(db.settings.water.from)} до ${esc(db.settings.water.to)}</span></label>
     <div class="hint" style="margin-top:6px">Чтобы напоминания приходили, откройте бота и отправьте /start.</div>`;
   else body = `<h2>Питание</h2><div class="hint" style="margin-bottom:8px">Сколько приёмов пищи в день удобно?</div>
     <div class="chips" style="margin-bottom:10px">${[3, 4, 5].map(n => `<button class="chip ${db.nutr.prefs.meals === n ? 'on' : ''}" data-act="wizmeals" data-v="${n}">${n}</button>`).join('')}</div>
-    <button class="full sec" data-act="wizmenu">${z.menu ? '✅ Меню на неделю составлено' : 'Составить меню на неделю'}</button>
+    <button class="full sec" data-act="wizmenu">${z.menu ? 'Меню на неделю составлено' : 'Составить меню на неделю'}</button>
     ${z.err ? `<div class="hint" style="color:var(--raspberry);margin-top:6px">${esc(z.err)}</div>` : ''}
     <div class="hint" style="margin-top:6px">Исключения и аллергии настраиваются во вкладке «Питание».</div>`;
   return ['Первый запуск', `${dots}${body}<div class="sp"></div>
@@ -1341,7 +1341,7 @@ function brandHeader() {
   return `<header class="brand"><svg class="rb" viewBox="0 0 118 118" aria-hidden="true">${arcs}</svg>
     <img class="logo" src="${MASCOT}" alt="">
     <div class="wmw"><span class="wm">DIGYM</span><span class="wms">training</span></div>
-    <button class="tg" data-act="settings" aria-label="Настройки">⚙</button><button class="tg" data-act="theme" aria-label="Тема">${theme === 'dark' ? '☀' : '☾'}</button></header>`;
+    <button class="tg" data-act="settings" aria-label="Настройки"></button><button class="tg" data-act="theme" aria-label="Тема">${theme === 'dark' ? '' : ''}</button></header>`;
 }
 const emptyBox = t => `<div class="empty"><img class="mas" src="${MASCOT}" alt="">${t}</div>`;
 
@@ -1376,7 +1376,7 @@ function planCard() {
   const td = todayStr(), cur = wk.find(x => x.date === td), missed = wk.find(x => x.st === 'missed'), up = wk.find(x => x.st === 'up');
   const G = { done: '✓', today: '●', up: '○', missed: '!', rest: '–' };
   const strip = `<div class="row" style="justify-content:space-between;margin:8px 0 2px">${wk.map(x => `<div style="text-align:center;flex:1"><div class="hint">${WDN[x.wd]}</div><div class="pday ${x.st} ${x.date === td ? 'cur' : ''}">${G[x.st]}</div></div>`).join('')}</div>`;
-  const btn = (x, label) => `<button class="full ${label ? 'sec' : ''}" style="margin-top:8px;text-align:left" data-act="start" data-id="${x.pid}">${label ? esc(label) + ': ' : '▶ '}${esc(progName(x.p))}</button>`;
+  const btn = (x, label) => `<button class="full ${label ? 'sec' : ''}" style="margin-top:8px;text-align:left" data-act="start" data-id="${x.pid}">${label ? esc(label) + ': ' : ''}${esc(progName(x.p))}</button>`;
   let body;
   if (cur.st === 'today' || missed) {
     body = `<h2 style="margin-bottom:0">По плану сегодня</h2>`;
@@ -1390,7 +1390,7 @@ const PLAN_PAT = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3
 function planEditor() {
   const progs = db.programs.filter(p => !p.opener), groups = [...new Set(progs.map(p => p.grp || '').filter(Boolean))];
   if (!progs.length) return '';
-  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">📅 План на неделю</h2>${Object.keys(db.plan.days).length ? '<button class="ghost" data-act="pshareplan">↗ Поделиться</button>' : ''}</div>
+  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">План на неделю</h2>${Object.keys(db.plan.days).length ? '<button class="ghost" data-act="pshareplan">Поделиться</button>' : ''}</div>
     <div class="hint" style="margin-bottom:6px">Выберите программу для каждого дня. Экран «Сегодня» покажет тренировку по плану, а пропущенную предложит перенести.</div>
     ${[1, 2, 3, 4, 5, 6, 7].map(i => `<div class="row" style="margin:5px 0"><b style="width:30px">${WDN[i]}</b><select class="grow" data-f="plan" data-d="${i}"><option value="">Отдых</option>${progs.map(p => `<option value="${p.id}" ${db.plan.days[i] === p.id ? 'selected' : ''}>${esc(progName(p))}</option>`).join('')}</select></div>`).join('')}
     ${groups.length ? `<label class="hint">Расставить программу по дням автоматически</label><select data-f="planauto"><option value="">Выберите программу</option>${groups.map(g => `<option>${esc(g)}</option>`).join('')}</select>` : ''}</div>`;
@@ -1402,8 +1402,8 @@ function setPlan() {
 }
 function deloadCard() {
   const d = db.health.deload;
-  if (deloadOn()) return `<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">🌿 Разгрузочная неделя</h2><div class="hint">До ${fmtDate(d.until)}: на треть меньше подходов, веса на 10% ниже.</div></div><button class="ghost" data-act="dloadoff">Завершить</button></div></div>`;
-  const rd = readiness(); if (rd && rd.tired) return `<div class="card"><h2 style="margin:0">🌿 Нужна разгрузка?</h2><div class="hint" style="margin:4px 0 8px">За неделю накопилась усталость. Разгрузочная неделя: на треть меньше подходов, веса на 10% ниже.</div><button class="full" data-act="dloadon">Включить на 7 дней</button></div>`;
+  if (deloadOn()) return `<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Разгрузочная неделя</h2><div class="hint">До ${fmtDate(d.until)}: на треть меньше подходов, веса на 10% ниже.</div></div><button class="ghost" data-act="dloadoff">Завершить</button></div></div>`;
+  const rd = readiness(); if (rd && rd.tired) return `<div class="card"><h2 style="margin:0">Нужна разгрузка?</h2><div class="hint" style="margin:4px 0 8px">За неделю накопилась усталость. Разгрузочная неделя: на треть меньше подходов, веса на 10% ниже.</div><button class="full" data-act="dloadon">Включить на 7 дней</button></div>`;
   return '';
 }
 function todaySummary() {
@@ -1419,12 +1419,12 @@ function viewToday() {
   if (!a) {
     const last = sortedWorkouts()[0], doneToday = db.workouts.some(w => w.date === todayStr()), wk = planWeek(), current = wk.find(x => x.date === todayStr()), missed = wk.find(x => x.st === 'missed'), next = wk.find(x => x.st === 'up'), chosen = current && current.st === 'today' ? current : missed;
     const title = doneToday ? 'Тренировка записана ✓' : chosen ? (chosen === missed ? 'Можно перенести тренировку' : 'Тренировка по плану') : 'Время для тренировки';
-    return `<div class="training-home"><h1>Сегодня</h1>${cabBanner()}<div class="card hero"><div class="hint">${esc(title)}</div><h2 style="font-size:22px;margin:6px 0">${chosen ? esc(progName(chosen.p)) : doneToday ? 'Отличная работа' : 'Ваш следующий шаг'}</h2>${chosen ? `<button class="full" data-act="start" data-id="${esc(chosen.pid)}">Начать тренировку ▶</button>` : `<button class="full" data-act="tab" data-v="programs">Выбрать тренировку</button>`}<button class="ghost" data-act="start" data-id="">+ Пустая тренировка</button>${next ? `<div class="hint">Дальше: ${WDN[next.wd]} · ${esc(progName(next.p))}</div>` : last ? `<div class="hint">Последняя: ${esc(last.name)} · ${fmtDate(last.date)}</div>` : ''}</div>${waterCard()}${suppsCard()}<button class="full sec" data-act="tab" data-v="progress">Посмотреть прогресс →</button><button class="quick-fab" data-act="quick" aria-label="Быстро добавить">+</button></div>`;
+    return `<div class="training-home"><h1>Сегодня</h1>${cabBanner()}<div class="card hero"><div class="hint">${esc(title)}</div><h2 style="font-size:22px;margin:6px 0">${chosen ? esc(progName(chosen.p)) : doneToday ? 'Отличная работа' : 'Ваш следующий шаг'}</h2>${chosen ? `<button class="full" data-act="start" data-id="${esc(chosen.pid)}">Начать тренировку </button>` : `<button class="full" data-act="tab" data-v="programs">Выбрать тренировку</button>`}<button class="ghost" data-act="start" data-id="">+ Пустая тренировка</button>${next ? `<div class="hint">Дальше: ${WDN[next.wd]} · ${esc(progName(next.p))}</div>` : last ? `<div class="hint">Последняя: ${esc(last.name)} · ${fmtDate(last.date)}</div>` : ''}</div>${waterCard()}${suppsCard()}<button class="full sec" data-act="tab" data-v="progress">Посмотреть прогресс →</button><button class="quick-fab" data-act="quick" aria-label="Быстро добавить">+</button></div>`;
   }
   const n = a.entries.length;
   return `<h1>${esc(a.name)}</h1>
     <div class="card"><label class="hint">Название</label><input data-f="aname" value="${esc(a.name)}"></div>
-    ${(() => { const pg = progressOf(a); return pg.total ? `<div class="card"><div class="row"><div class="grow"><b>Режим подхода</b><div class="hint">Выполнено ${pg.done} из ${pg.total} подходов</div></div><button data-act="fopen">▶ ${pg.done ? 'Продолжить' : 'Начать'}</button></div></div>` : ''; })()}
+    ${(() => { const pg = progressOf(a); return pg.total ? `<div class="card"><div class="row"><div class="grow"><b>Режим подхода</b><div class="hint">Выполнено ${pg.done} из ${pg.total} подходов</div></div><button data-act="fopen">${pg.done ? 'Продолжить' : 'Начать'}</button></div></div>` : ''; })()}
     ${a.entries.map((e, ei) => {
       const prev = lastSets(e.name, null), sg = e.sug || (e.sug = suggestFor(e)), inf = ssPos(a.entries)[ei], linked = ei > 0 && e.ss && a.entries[ei - 1].ss === e.ss; let wn = 0;
       return `<div class="card ${inf ? 'ss' : ''}">
@@ -1434,7 +1434,7 @@ function viewToday() {
           <button class="ic" data-act="wdown" data-ei="${ei}" ${ei === n - 1 ? 'disabled style="opacity:.25"' : ''}>↓</button>
           <button class="ghost" data-act="swapw" data-ei="${ei}">⇄ Заменить</button></div>
         ${prev ? `<div class="hint" style="margin:6px 0 4px">Прошлый раз: ${esc(setsText(prev))}</div>` : ''}
-        ${sg.note ? `<div class="hint">💡 ${esc(sg.note)}</div>` : ''}
+        ${sg.note ? `<div class="hint">${esc(sg.note)}</div>` : ''}
         ${e.target ? `<div class="hint">План: ${esc(e.target)}</div>` : ''}
         <div class="set hint" style="margin-bottom:0"><span></span><span style="text-align:center">кг</span><span style="text-align:center">повт.</span><span></span></div>
         ${e.sets.map((s, si) => `<div class="set ${s.d ? 'drop' : ''}"><span class="n" ${si && !s.wu ? `data-act="tdrop" data-ei="${ei}" data-si="${si}"` : ''}>${s.wu ? 'Р' : s.d ? '↓' : ++wn}</span>
@@ -1442,14 +1442,14 @@ function viewToday() {
           <input inputmode="numeric" data-f="r" data-ei="${ei}" data-si="${si}" value="${s.r || ''}" placeholder="0">
           <button class="danger" data-act="delset" data-ei="${ei}" data-si="${si}">✕</button></div>`).join('')}
         <div class="row"><button class="ghost" data-act="addset" data-ei="${ei}">+ подход</button><button class="ghost" data-act="adddrop" data-ei="${ei}">+ дропсет</button><span class="grow"></span><button class="danger" data-act="delex" data-ei="${ei}">Убрать</button></div>
-        ${ei > 0 ? `<button class="ghost" data-act="wss" data-ei="${ei}">🔗 ${linked ? 'Разорвать суперсет' : 'В суперсет с предыдущим'}</button>` : ''}
+        ${ei > 0 ? `<button class="ghost" data-act="wss" data-ei="${ei}">${linked ? 'Разорвать суперсет' : 'В суперсет с предыдущим'}</button>` : ''}
       </div>`;
     }).join('')}
     <div class="card"><div class="row">
       <input class="grow" id="newex" list="exlist" placeholder="Название упражнения">
       <datalist id="exlist">${exNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       <button data-act="addex">+</button></div>
-      <div class="sp"></div><button class="full sec" data-act="pickw">📚 Выбрать из галереи</button></div>
+      <div class="sp"></div><button class="full sec" data-act="pickw">Выбрать из галереи</button></div>
     ${db.blocks.cool.on ? coolCard(coolFor(activeGroups()), 'active', 'На мышцы, которые вы нагрузили сегодня.') : ''}
     ${waterCard()}${suppsCard()}
     <div class="card"><label class="hint">Заметка</label><textarea rows="2" data-f="note" placeholder="Самочувствие, сон, что запомнить">${esc(a.note || '')}</textarea></div>
@@ -1474,9 +1474,9 @@ function viewPrograms() {
           <input data-pe="reps" data-i="${i}" value="${esc(x.reps)}" placeholder="Повторов, напр. 8-12">
         </div>
         <label class="row" style="margin:8px 0 0"><input type="checkbox" data-f="pdrop" data-i="${i}" ${x.drop ? 'checked' : ''}><span>Дропсет в конце</span></label>
-        <div class="row" style="margin-top:4px"><button class="ghost" data-act="swape" data-i="${i}">⇄ Подобрать аналог</button>${i > 0 ? `<button class="ghost" data-act="pss" data-i="${i}">🔗 ${lk ? 'Разорвать суперсет' : 'В суперсет с предыдущим'}</button>` : ''}</div></div>`; }).join('')}
+        <div class="row" style="margin-top:4px"><button class="ghost" data-act="swape" data-i="${i}">⇄ Подобрать аналог</button>${i > 0 ? `<button class="ghost" data-act="pss" data-i="${i}">${lk ? 'Разорвать суперсет' : 'В суперсет с предыдущим'}</button>` : ''}</div></div>`; }).join('')}
       <datalist id="exlist">${exNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-      <div class="row"><button class="ghost" data-act="padd">+ упражнение</button><button class="ghost" data-act="picke">📚 Из галереи</button></div>
+      <div class="row"><button class="ghost" data-act="padd">+ упражнение</button><button class="ghost" data-act="picke">Из галереи</button></div>
       <div class="sp"></div>
       <div class="row"><button class="full" data-act="psave">Сохранить</button><button class="sec" data-act="pcancel">Отмена</button></div>`;
   }
@@ -1508,7 +1508,7 @@ function viewPrograms() {
           <button class="danger" data-act="pdrop" data-id="${p.id}">✕</button></div>
         ${p.exercises.map(x => `<div class="hint">• ${esc(x.name)} — ${x.sets}×${esc(x.reps)}</div>`).join('')}
         <div class="sp"></div><button class="full sec" data-act="start" data-id="${p.id}">Начать эту тренировку</button>
-        <button class="ghost" data-act="pshare" data-id="${p.id}">↗ Поделиться программой</button>
+        <button class="ghost" data-act="pshare" data-id="${p.id}">Поделиться программой</button>
       </div>`).join('')}`).join('') : emptyBox('Пока нет программ.<br>Добавьте готовую во вкладке «Готовые» или составьте свою.')}
     <button class="full" data-act="pnew">+ Новая программа</button>`;
 }
@@ -1649,15 +1649,15 @@ function readyBlock() {
   const c = READY[rd.st];
   return `<div class="row"><div style="font-family:var(--f-display);font-size:40px;line-height:1">${rd.sc}</div><div class="grow"><span class="badge" style="background:${c[1]};color:${c[2]}">${c[0]}</span><div class="hint">Индекс готовности из 100</div></div></div>
     <div style="margin-top:6px">${esc(rd.msg)}</div>
-    ${rd.tired && !deloadOn() ? '<button class="full" style="margin-top:8px" data-act="dloadon">🌿 Включить разгрузочную неделю</button>' : ''}
-    ${rd.tired ? '<div class="hint" style="margin-top:6px">⚠ За неделю накопилась усталость. Разумно запланировать разгрузочную неделю: на треть меньше подходов и вес на 10% ниже. Если состояние не улучшается, покажитесь врачу.</div>' : ''}`;
+    ${rd.tired && !deloadOn() ? '<button class="full" style="margin-top:8px" data-act="dloadon">Включить разгрузочную неделю</button>' : ''}
+    ${rd.tired ? '<div class="hint" style="margin-top:6px">За неделю накопилась усталость. Разумно запланировать разгрузочную неделю: на треть меньше подходов и вес на 10% ниже. Если состояние не улучшается, покажитесь врачу.</div>' : ''}`;
 }
-const FEEL = ['😫', '🙁', '😐', '🙂', '💪'], SORE = ['Нет', 'Лёгкая', 'Средняя', 'Сильная', 'Очень сильная'];
+const FEEL = ['Очень плохо', 'Плохо', 'Нормально', 'Хорошо', 'Отлично'], SORE = ['Нет', 'Лёгкая', 'Средняя', 'Сильная', 'Очень сильная'];
 function healthCard() {
   const r = recToday(), rd = readiness();
-  if (!r || !(r.feel > 0)) return `<div class="card"><h2>🫀 Самочувствие сегодня</h2><div class="row" style="justify-content:space-between">${FEEL.map((e, i) => `<button class="sec" style="font-size:22px;padding:8px 12px" data-act="hquick" data-v="${i + 1}">${e}</button>`).join('')}</div>${rd ? `<div class="hint" style="margin-top:6px">Последняя оценка: ${rd.sc} из 100</div>` : ''}<button class="ghost" style="margin-top:4px" data-act="hopen">Подробнее</button></div>`;
+  if (!r || !(r.feel > 0)) return `<div class="card"><h2>Самочувствие сегодня</h2><div class="row" style="flex-wrap:wrap">${FEEL.map((e, i) => `<button class="sec" style="font-size:14px;padding:8px 12px" data-act="hquick" data-v="${i + 1}">${e}</button>`).join('')}</div>${rd ? `<div class="hint" style="margin-top:6px">Последняя оценка: ${rd.sc} из 100</div>` : ''}<button class="ghost" style="margin-top:4px" data-act="hopen">Подробнее</button></div>`;
   const c = rd ? READY[rd.st] : null;
-  return `<div class="card" data-act="hopen" style="cursor:pointer"><div class="row"><h2 class="grow" style="margin:0">🫀 Готовность</h2>${rd ? `<span class="badge" style="background:${c[1]};color:${c[2]}">${c[0]}</span>` : ''}</div>${rd ? `<div style="margin-top:6px">${rd.sc} из 100. ${esc(rd.msg)}</div>` : '<div class="hint" style="margin-top:6px">Добавьте сон или пульс для точной оценки.</div>'}</div>`;
+  return `<div class="card" data-act="hopen" style="cursor:pointer"><div class="row"><h2 class="grow" style="margin:0">Готовность</h2>${rd ? `<span class="badge" style="background:${c[1]};color:${c[2]}">${c[0]}</span>` : ''}</div>${rd ? `<div style="margin-top:6px">${rd.sc} из 100. ${esc(rd.msg)}</div>` : '<div class="hint" style="margin-top:6px">Добавьте сон или пульс для точной оценки.</div>'}</div>`;
 }
 function recChart() {
   const pts = db.health.rec.filter(r => !r.del).sort((a, b) => a.date.localeCompare(b.date)).map(r => ({ date: r.date, y: recScore(r, pulseBase(r.date)) })).filter(p => p.y != null).slice(-21);
@@ -1666,15 +1666,15 @@ function recChart() {
 function viewHealth() {
   const r = recToday() || {}, labs = db.health.labs.filter(l => !l.del).sort((a, b) => b.date.localeCompare(a.date)), last = labs[0];
   const since = last ? Math.floor((Date.now() - new Date(last.date).getTime()) / 864e5) : null;
-  return `<div class="card"><h2>🫀 Восстановление</h2>
+  return `<div class="card"><h2>Восстановление</h2>
     <label class="hint">Сон сегодня, часов${r.sleepSrc === 'a' ? ' · из Apple Здоровья' : ''}</label><input inputmode="decimal" data-f="hr" data-k="sleep" value="${r.sleep || ''}" placeholder="7,5">
     ${r.sleepSrc === 'a' ? '' : '<div class="hint" style="margin:-2px 0 8px">Чтобы сон подтягивался из Apple Здоровья сам, отправьте боту /healthkey и следуйте инструкции.</div>'}
-    <label class="hint">Самочувствие</label><div class="row" style="justify-content:space-between;margin-bottom:8px">${FEEL.map((e, i) => `<button class="${r.feel === i + 1 ? '' : 'sec'}" style="font-size:22px;padding:8px 12px" data-act="hset" data-k="feel" data-v="${i + 1}">${e}</button>`).join('')}</div>
+    <label class="hint">Самочувствие</label><div class="row" style="flex-wrap:wrap;margin-bottom:8px">${FEEL.map((e, i) => `<button class="${r.feel === i + 1 ? '' : 'sec'}" style="font-size:14px;padding:8px 12px" data-act="hset" data-k="feel" data-v="${i + 1}">${e}</button>`).join('')}</div>
     <label class="hint">Крепатура мышц</label><div class="chips" style="flex-wrap:wrap;overflow:visible;margin-bottom:6px">${SORE.map((t, i) => `<button class="chip ${r.sore === i + 1 ? 'on' : ''}" data-act="hset" data-k="sore" data-v="${i + 1}">${t}</button>`).join('')}</div>
     <label class="hint">Пульс покоя утром, уд/мин</label><input inputmode="numeric" data-f="hr" data-k="pulse" value="${r.pulse || ''}" placeholder="60">
     <div id="hready" style="margin-top:10px">${readyBlock()}</div>${recChart()}</div>
-    ${deloadOn() ? deloadCard() : '<div class="card"><div class="row"><div class="grow"><b>🌿 Разгрузочная неделя</b><div class="hint">На треть меньше подходов и веса на 10% ниже, 7 дней.</div></div><button data-act="dloadon">Включить</button></div></div>'}
-    <div class="card"><div class="row"><h2 class="grow" style="margin:0">🧪 Анализы</h2><button data-act="labnew">+ Добавить</button></div>
+    ${deloadOn() ? deloadCard() : '<div class="card"><div class="row"><div class="grow"><b>Разгрузочная неделя</b><div class="hint">На треть меньше подходов и веса на 10% ниже, 7 дней.</div></div><button data-act="dloadon">Включить</button></div></div>'}
+    <div class="card"><div class="row"><h2 class="grow" style="margin:0">Анализы</h2><button data-act="labnew">+ Добавить</button></div>
       <div class="hint" style="margin:4px 0 8px">${last ? `Последние анализы: ${fmtDate(last.date)}${since > 90 ? `. Прошло ${since} дн., стоит запланировать пересдачу.` : ''}` : 'Добавьте результаты из бланка лаборатории, и приложение покажет динамику и отклонения от референсов.'}</div>
       ${LABGRP.map((gn, gi) => { const items = LABS.filter(d => d.g === gi && labSeries(d.k).length); return items.length ? `<div class="sechd" style="margin-top:12px">${gn}</div>` + items.map(d => { const s = labSeries(d.k), v = s[s.length - 1].y, r = labRange(d), st = STAT[labStatus(v, r)], pv = s.length > 1 ? v - s[s.length - 2].y : 0;
         return `<div class="exrow" data-act="labopen" data-k="${d.k}"><div class="grow"><b>${esc(d.n)}</b><div class="hint">норма ${labText(r)} ${esc(d.u)}${s.length > 1 ? ` · ${pv > 0 ? '▲' : pv < 0 ? '▼' : '='} ${fmtN(Math.abs(pv))}` : ''}</div></div><div style="text-align:right"><b>${fmtN(v)}</b><div><span class="badge" style="background:${st[1]};color:${st[2]};margin:2px 0 0">${st[0]}</span></div></div></div>`; }).join('') : ''; }).join('')}</div>
@@ -2021,7 +2021,7 @@ function macroRow(t, T) {
 function foodCard() {
   const T = nT(), d = todayStr(), t = dTotals(d), mn = db.nutr.menu, di = mn ? mn.days.findIndex(x => x.date === d) : -1;
   const nx = di >= 0 ? mn.days[di].meals.findIndex(m => !m.done) : -1;
-  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">🥗 Питание сегодня</h2><button class="ghost" data-act="nopen">Открыть</button></div>
+  return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">Питание сегодня</h2><button class="ghost" data-act="nopen">Открыть</button></div>
     <div style="font-size:24px;font-weight:800;margin:6px 0">${nfmt(t.k)} <span class="hint">из ${nfmt(T.k)} ккал</span></div>${bar(t.k, T.k)}
     <div class="hint" style="margin-top:6px">Белки <b>${r0(t.p)}</b> из ${T.p} г</div>
     ${nx >= 0 ? `<div class="row" style="margin-top:8px"><div class="grow"><div class="hint">Дальше по плану: ${SLOT_RU[mn.days[di].meals[nx].slot]}</div><b>${esc(RECID[mn.days[di].meals[nx].rid].name)}</b></div><button data-act="neat" data-d="${di}" data-i="${nx}">Съел ✓</button></div>` : `<button class="full sec" style="margin-top:8px" data-act="nadd">+ Добавить еду</button>`}</div>`;
@@ -2043,7 +2043,7 @@ function viewDiary() {
     ${di >= 0 && mn.days[di].meals.some(m => !m.done) ? `<div class="card"><h2>По плану</h2>${mn.days[di].meals.map((m, i) => m.done ? '' : `<div class="exrow" data-act="nrecipe" data-id="${m.rid}" data-m="${m.m}"><div class="grow"><div class="hint">${SLOT_RU[m.slot]}</div><b>${esc(RECID[m.rid].name)}</b><div class="hint">${nfmt(RECID[m.rid].mac.k * m.m)} ккал · Б ${r0(RECID[m.rid].mac.p * m.m)}</div></div><button data-act="neat" data-d="${di}" data-i="${i}">Съел ✓</button></div>`).join('')}</div>` : ''}
     <div class="card"><h2>Съедено</h2>
       ${list.length ? list.map(e => `<div class="exrow" style="cursor:default"><div class="grow"><b>${esc(e.name)}</b><div class="hint">${nfmt(e.k * e.m)} ккал · Б ${r0(e.p * e.m)} · Ж ${r0(e.f * e.m)} · У ${r0(e.c * e.m)}</div></div>
-        <button class="ghost" style="font-size:20px" data-act="nfav" data-id="${e.id}" aria-label="${db.nutr.fav.some(x => x.key === foodKey(e)) ? 'Убрать из избранного' : 'В избранное'}">${db.nutr.fav.some(x => x.key === foodKey(e)) ? '★' : '☆'}</button><button class="sec" style="padding:6px 10px" data-act="nmult" data-id="${e.id}" data-v="-.25">−</button><b>${String(e.m).replace('.', ',')}</b><button class="sec" style="padding:6px 10px" data-act="nmult" data-id="${e.id}" data-v=".25">+</button><button class="ghost" data-act="nedit" data-id="${e.id}" aria-label="Изменить">✎</button><button class="danger" data-act="ndel" data-id="${e.id}">✕</button></div>`).join('') : '<div class="hint">Пока пусто. Добавьте блюдо из рецептов, перекусов или своё.</div>'}
+        <button class="ghost" style="font-size:20px" data-act="nfav" data-id="${e.id}" aria-label="${db.nutr.fav.some(x => x.key === foodKey(e)) ? 'Убрать из избранного' : 'В избранное'}">${db.nutr.fav.some(x => x.key === foodKey(e)) ? '' : '☆'}</button><button class="sec" style="padding:6px 10px" data-act="nmult" data-id="${e.id}" data-v="-.25">−</button><b>${String(e.m).replace('.', ',')}</b><button class="sec" style="padding:6px 10px" data-act="nmult" data-id="${e.id}" data-v=".25">+</button><button class="ghost" data-act="nedit" data-id="${e.id}" aria-label="Изменить"></button><button class="danger" data-act="ndel" data-id="${e.id}">✕</button></div>`).join('') : '<div class="hint">Пока пусто. Добавьте блюдо из рецептов, перекусов или своё.</div>'}
       <div class="sp"></div><button class="full" data-act="nadd">+ Добавить еду</button></div>`;
 }
 const prefsCard = () => { const p = db.nutr.prefs, T = nT(); return `<div class="card"><h2>Мои предпочтения</h2>
@@ -2059,7 +2059,7 @@ function ingChips(q, act, sel) {
 }
 function viewMenu() {
   const mn = db.nutr.menu, T = nT();
-  const head = `${prefsCard()}<button class="full" data-act="ngen">${mn ? '🔄 Пересобрать меню на неделю' : '✨ Составить меню на неделю'}</button>${ui.nerr ? `<div class="card" style="margin-top:8px"><div class="hint" style="color:var(--raspberry)">${esc(ui.nerr)}</div></div>` : ''}`;
+  const head = `${prefsCard()}<button class="full" data-act="ngen">${mn ? 'Пересобрать меню на неделю' : 'Составить меню на неделю'}</button>${ui.nerr ? `<div class="card" style="margin-top:8px"><div class="hint" style="color:var(--raspberry)">${esc(ui.nerr)}</div></div>` : ''}`;
   if (!mn) return head + '<div class="hint" style="margin-top:10px">Меню подбирается из спортивных рецептов: больше белка, меньше жира, углеводы из круп, овощей и бобовых. Дальше приложение соберёт список покупок.</div>';
   const wk = mn.days.map(d => dayTotals(d.meals)), av = k => wk.reduce((a, t) => a + t[k], 0) / wk.length;
   return head + `${mn.days[6].date < todayStr() ? '<div class="card" style="margin-top:8px"><div class="hint">Это меню уже закончилось. Составьте новое.</div></div>' : ''}<div class="card" style="margin-top:10px"><div class="hint">В среднем за день: <b>${nfmt(av('k'))}</b> ккал · Б ${r0(av('p'))} · Ж ${r0(av('f'))} · У ${r0(av('c'))}</div><div class="hint">Цель: ${nfmt(T.k)} ккал · Б ${T.p} · Ж ${T.f} · У ${T.c}. Рецепты белковые, поэтому белка в меню получается больше цели, а жиров меньше. Блюда в приёмах масштабируются по порциям, чтобы выйти на ваши калории.</div></div>` + mn.days.map((dy, di) => {
@@ -2085,13 +2085,13 @@ function viewShop() {
   const all = cats.flatMap(c => g[c].filter(x => !x.home)), done = all.filter(x => sh.checked[x.id]).length + sh.extra.filter(x => x.done).length, total = all.length + sh.extra.length;
   return `<div class="card"><div class="row"><div class="grow"><h2 style="margin:0">Список покупок</h2><div class="hint">На неделю по меню, начиная с сегодняшнего дня. Куплено ${done} из ${total}</div></div></div>${bar(done, total)}
     <div class="row" style="margin-top:8px"><button class="sec grow" data-act="nshopcopy">Скопировать</button><button class="sec grow" data-act="nshopreset">Сбросить отметки</button></div></div>
-    ${cats.map(c => { const items = g[c].filter(x => !x.home); return items.length ? `<div class="sechd">${esc(c)}</div><div class="card">${items.map(x => `<div class="exrow" data-act="nshop" data-id="${x.id}"><span style="font-size:20px">${sh.checked[x.id] ? '✅' : '⬜'}</span><div class="grow" style="${sh.checked[x.id] ? 'opacity:.45;text-decoration:line-through' : ''}"><b>${esc(ING[x.id].n)}</b></div><span class="hint">${buyText(x.id, x.g)}</span></div>`).join('')}</div>` : ''; }).join('')}
-    <div class="sechd">Ещё</div><div class="card">${sh.extra.map(x => `<div class="exrow" data-act="nshopx" data-id="${x.id}"><span style="font-size:20px">${x.done ? '✅' : '⬜'}</span><div class="grow" style="${x.done ? 'opacity:.45;text-decoration:line-through' : ''}"><b>${esc(x.name)}</b></div><button class="danger" data-act="nshopxdel" data-id="${x.id}">✕</button></div>`).join('')}
+    ${cats.map(c => { const items = g[c].filter(x => !x.home); return items.length ? `<div class="sechd">${esc(c)}</div><div class="card">${items.map(x => `<div class="exrow" data-act="nshop" data-id="${x.id}"><span style="font-size:20px">${sh.checked[x.id] ? '' : ''}</span><div class="grow" style="${sh.checked[x.id] ? 'opacity:.45;text-decoration:line-through' : ''}"><b>${esc(ING[x.id].n)}</b></div><span class="hint">${buyText(x.id, x.g)}</span></div>`).join('')}</div>` : ''; }).join('')}
+    <div class="sechd">Ещё</div><div class="card">${sh.extra.map(x => `<div class="exrow" data-act="nshopx" data-id="${x.id}"><span style="font-size:20px">${x.done ? '' : ''}</span><div class="grow" style="${x.done ? 'opacity:.45;text-decoration:line-through' : ''}"><b>${esc(x.name)}</b></div><button class="danger" data-act="nshopxdel" data-id="${x.id}">✕</button></div>`).join('')}
       <div class="row" style="margin-top:6px"><input class="grow" id="nxin" data-f="nx" placeholder="Добавить своё"><button data-act="nshopadd">+</button></div></div>
     ${cats.some(c => g[c].some(x => x.home)) ? `<div class="sechd">Уже есть дома</div><div class="card">${cats.flatMap(c => g[c].filter(x => x.home)).map(x => `<div class="exrow" style="cursor:default"><div class="grow"><b>${esc(ING[x.id].n)}</b></div><span class="hint">нужно ${buyText(x.id, x.g)}</span></div>`).join('')}</div>` : ''}`;
 }
 function recChips() {
-  const f = ui.nf, M = [['all', 'Все'], ['breakfast', 'Завтрак'], ['lunch', 'Обед'], ['dinner', 'Ужин'], ['snack', 'Перекус']], Tg = [['quick', '⚡ Быстро'], ['veg', '🥕 Вегетарианское'], ['nodairy', 'Без молочного'], ['nogluten', 'Без глютена'], ['hasfish', '🐟 Рыба']];
+  const f = ui.nf, M = [['all', 'Все'], ['breakfast', 'Завтрак'], ['lunch', 'Обед'], ['dinner', 'Ужин'], ['snack', 'Перекус']], Tg = [['quick', 'Быстро'], ['veg', 'Вегетарианское'], ['nodairy', 'Без молочного'], ['nogluten', 'Без глютена'], ['hasfish', 'Рыба']];
   return `<div class="chips wrap">${M.map(([k, t]) => `<button class="chip ${f.meal === k ? 'on' : ''}" data-act="nfilter" data-k="meal" data-v="${k}">${t}</button>`).join('')}</div>
     <div class="chips wrap">${Tg.map(([k, t]) => `<button class="chip ${f.tag === k ? 'on' : ''}" data-act="nfilter" data-k="tag" data-v="${f.tag === k ? '' : k}">${t}</button>`).join('')}</div>`;
 }
@@ -2107,7 +2107,7 @@ function fridgeMatch() {
 function fridgeBlock() {
   const have = db.nutr.fridge, pop = ['банан', 'творог', 'греческий йогурт', 'яйц', 'овсяные хлопья', 'куриная грудка', 'гречк', 'мука', 'дрожжи', 'орех', 'кефир', 'фарш'].map(q => INGR.find(x => x.n.toLowerCase().includes(q))).filter(x => x && !have.includes(x.id));
   const res = fridgeMatch();
-  return `<div class="card"><h2>🧊 Найти рецепт по холодильнику</h2><div class="hint" style="margin-bottom:6px">Отметьте продукты, которые есть дома. Масло, соль и специи считаются по умолчанию.</div>
+  return `<div class="card"><h2>Найти рецепт по холодильнику</h2><div class="hint" style="margin-bottom:6px">Отметьте продукты, которые есть дома. Масло, соль и специи считаются по умолчанию.</div>
     <div class="chips wrap" style="margin:4px 0">${have.map(id => `<button class="chip on" data-act="nfridge" data-id="${id}">${esc(ING[id].n)} ✕</button>`).join('') || '<span class="hint">Пока ничего не выбрано</span>'}</div>
     <input data-f="fq" placeholder="Найти продукт" value="${esc(ui.fq || '')}"><div id="fqres" class="chips wrap" style="margin-top:6px">${ui.fq ? ingChips(ui.fq, 'nfridge', have) : pop.slice(0, 8).map(x => `<button class="chip" data-act="nfridge" data-id="${x.id}">+ ${esc(x.n)}</button>`).join('')}</div>
     <label class="row" style="margin:8px 0 0"><input type="checkbox" data-f="nmine" ${ui.nf.mine ? 'checked' : ''}><span class="hint">Учитывать мои исключения</span></label>
@@ -2138,7 +2138,7 @@ function recipeSheet(s) {
     <label class="hint" style="margin-top:8px">Порция</label><div class="chips wrap">${port.map(v => `<button class="chip ${m === v ? 'on' : ''}" data-act="nport" data-v="${v}">×${String(v).replace('.', ',')}</button>`).join('')}</div>
     <div class="sechd">Ингредиенты</div>${r.ing.map(([id, g]) => `<div class="row" style="margin:4px 0"><span class="grow">${esc(ING[id].n)}</span><b>${amtText(id, g * m)}</b>${g * m >= 20 && ING[id].pcs ? `<span class="hint">${r0(g * m)} г</span>` : ''}</div>`).join('')}
     <div class="sechd">Приготовление</div>${r.steps.map((x, i) => `<div style="margin:6px 0"><b>${i + 1}.</b> ${esc(x)}</div>`).join('')}
-    ${r.tip ? `<div class="hint" style="margin-top:8px">💡 ${esc(r.tip)}</div>` : ''}
+    ${r.tip ? `<div class="hint" style="margin-top:8px">${esc(r.tip)}</div>` : ''}
     <div class="sp"></div><button class="full" data-act="nrecadd">Добавить в дневник</button>`];
 }
 const foodKey = e => [String(e.name || '').trim().toLowerCase(), +e.k || 0, +e.p || 0, +e.f || 0, +e.c || 0, +e.m || 1].join('|');
@@ -2151,8 +2151,8 @@ function recentFoods() {
 }
 function foodSheet(s) {
   const q = (s.q || '').trim().toLowerCase(), recent = recentFoods(), fav = db.nutr.fav || [], yd = dEntries(daysAgo(1));
-  const quick = !q ? `${fav.length ? `<div class="sechd">Избранное</div>${fav.slice(0, 6).map(e => foodQuickRow(e, 'nfavadd', '+ Добавить', `<button class="ghost" data-act="nfavdel" data-id="${esc(e.id)}">★</button>`)).join('')}` : ''}${recent.length ? `<div class="sechd">Недавнее</div>${recent.map(e => foodQuickRow(e, 'nrecent', '+ Добавить')).join('')}` : ''}${yd.length ? `<button class="full sec" style="margin-top:10px" data-act="nyesterday">↺ Повторить вчера: ${yd.length} поз.</button>` : ''}` : '';
-  return ['Добавить еду', `<button class="full sec" data-act="ncustom">✏️ Своё блюдо или продукт</button>${quick}<div class="sp"></div>
+  const quick = !q ? `${fav.length ? `<div class="sechd">Избранное</div>${fav.slice(0, 6).map(e => foodQuickRow(e, 'nfavadd', '+ Добавить', `<button class="ghost" data-act="nfavdel" data-id="${esc(e.id)}"></button>`)).join('')}` : ''}${recent.length ? `<div class="sechd">Недавнее</div>${recent.map(e => foodQuickRow(e, 'nrecent', '+ Добавить')).join('')}` : ''}${yd.length ? `<button class="full sec" style="margin-top:10px" data-act="nyesterday">↺ Повторить вчера: ${yd.length} поз.</button>` : ''}` : '';
+  return ['Добавить еду', `<button class="full sec" data-act="ncustom">Своё блюдо или продукт</button>${quick}<div class="sp"></div>
     <input data-f="fdq" placeholder="Поиск по рецептам и перекусам" value="${esc(s.q || '')}"><div id="fdlist">${foodList(q)}</div>`];
 }
 function foodList(q) {
@@ -2270,8 +2270,8 @@ function viewHistory() {
         <div class="row" data-act="toggle" data-id="${w.id}" style="cursor:pointer">
           <div class="grow"><b>${esc(w.name)}</b><div class="hint">${fmtDate(w.date)} · ${w.entries.length} упр. · объём ${fmt(vol)} кг${w.dur ? ' · ' + w.dur + ' мин' : ''}</div></div>
           <span class="hint">${open ? '▲' : '▼'}</span></div>
-        ${open ? `<div class="sp"></div>${w.entries.map(e => `<div style="margin:6px 0"><b>${e.ss ? '🔗 ' : ''}${esc(e.name)}</b><div class="hint">${esc(setsText(e.sets))}</div></div>`).join('')}
-          ${w.note ? `<div class="hint">📝 ${esc(w.note)}</div>` : ''}
+        ${open ? `<div class="sp"></div>${w.entries.map(e => `<div style="margin:6px 0"><b>${e.ss ? '' : ''}${esc(e.name)}</b><div class="hint">${esc(setsText(e.sets))}</div></div>`).join('')}
+          ${w.note ? `<div class="hint">${esc(w.note)}</div>` : ''}
           <div class="row"><button class="sec" data-act="wedit" data-id="${w.id}">Изменить</button><button class="danger" data-act="wdel" data-id="${w.id}">Удалить запись</button></div>` : ''}
       </div>`;
     }).join('') : emptyBox('Пока нет записей.<br>Первая тренировка будет здесь.')}
@@ -2368,7 +2368,7 @@ function achievementsCard() {
 }
 function viewProgress() {
   const tabs = `<div class="pills"><button class="${ui.ptab === 'strength' ? 'on' : ''}" data-act="ptab" data-v="strength">Силовые</button><button class="${ui.ptab === 'body' ? 'on' : ''}" data-act="ptab" data-v="body">Тело</button><button class="${ui.ptab === 'health' ? 'on' : ''}" data-act="ptab" data-v="health">Здоровье</button></div>`;
-  return '<h1>Прогресс</h1>' + tabs + '<button class="full sec" style="margin-bottom:10px" data-act="shp">↗ Поделиться прогрессом</button>' + (ui.ptab === 'strength' ? achievementsCard() : '') + weeklyFocusCard() + (ui.ptab === 'body' ? viewBody() : ui.ptab === 'health' ? viewHealth() : viewStrength());
+  return '<h1>Прогресс</h1>' + tabs + '<button class="full sec" style="margin-bottom:10px" data-act="shp">Поделиться прогрессом</button>' + (ui.ptab === 'strength' ? achievementsCard() : '') + weeklyFocusCard() + (ui.ptab === 'body' ? viewBody() : ui.ptab === 'health' ? viewHealth() : viewStrength());
 }
 
 function viewStrength() {
@@ -2540,7 +2540,7 @@ const A = {
     r.days.forEach(x => db.programs.push({ id: uid(), grp, name: x.name, exercises: x.ex.map(e => ({ name: e.name, sets: e.sets, reps: e.reps })) }));
     ui.pshow = 'my'; save(); render(); window.scrollTo(0, 0); haptic('medium');
   },
-  gremind() { const r = ui.gen.res; if (!r) return; db.settings.workout.days = r.wd.slice(); db.settings.workout.on = true; touchSettings(); confirmBox('Напоминания о тренировке включены на ' + r.wd.map(d => WDN[d]).join(', ') + '. Время и дни меняются в настройках (⚙).', () => {}); },
+  gremind() { const r = ui.gen.res; if (!r) return; db.settings.workout.days = r.wd.slice(); db.settings.workout.on = true; touchSettings(); confirmBox('Напоминания о тренировке включены на ' + r.wd.map(d => WDN[d]).join(', ') + '. Время и дни меняются в настройках ().', () => {}); },
   pset(el) { db.profile[el.dataset.k] = el.dataset.v; db.profile.ts = Date.now(); save(); renderSheet(); render(); },
   padj(el) { db.profile.adj = +el.dataset.v; db.profile.adjDate = todayStr(); db.profile.ts = Date.now(); save(); renderSheet(); render(); haptic('medium'); },
   stday(el) {
